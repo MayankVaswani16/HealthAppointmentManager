@@ -1,0 +1,201 @@
+spring:
+  application:
+    name: healthcare-appointment-manager
+
+  profiles:
+    default: dev
+
+  datasource:
+    url: ${CLINIC_DB_URL:jdbc:postgresql://localhost:5432/clinic}
+    username: ${CLINIC_DB_USERNAME:clinic}
+    password: ${CLINIC_DB_PASSWORD:clinic}
+    hikari:
+      maximum-pool-size: ${CLINIC_DB_POOL_SIZE:10}
+      pool-name: clinic-pool
+
+  jpa:
+    # Flyway owns the schema. Hibernate only verifies that its entity mappings
+    # agree with what the migrations produced, and fails fast on boot if not.
+    hibernate:
+      ddl-auto: validate
+    # Lazy loading outside a transaction is a bug, not a convenience.
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # baseline-on-migrate stamps a baseline when it meets a non-empty schema.
+    # baseline-version MUST be 0, not the default 1: creating the pgcrypto and
+    # btree_gist extensions makes the public schema non-empty, and with the
+    # default Flyway would mark V1 as already applied and skip it.
+    baseline-on-migrate: true
+    baseline-version: 0
+
+  mail:
+    host: ${CLINIC_MAIL_HOST:localhost}
+    port: ${CLINIC_MAIL_PORT:1025}
+    username: ${CLINIC_MAIL_USERNAME:}
+    password: ${CLINIC_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${CLINIC_MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${CLINIC_MAIL_SMTP_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  threads:
+    # Java 21 virtual threads: one carrier thread no longer blocks per request,
+    # which matters for the concurrent-booking path and for the outbox worker.
+    virtual:
+      enabled: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+  shutdown: graceful
+
+# ---------------------------------------------------------------------
+# Application configuration (bound to com.clinic.appointments.config.AppProperties)
+# ---------------------------------------------------------------------
+app:
+  base-url: ${CLINIC_APP_BASE_URL:http://localhost:8080}
+  frontend-url: ${CLINIC_FRONTEND_URL:http://localhost:5173}
+  cors-allowed-origins: ${CLINIC_CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  clinic-timezone: ${CLINIC_TIMEZONE:Asia/Kolkata}
+
+  seed:
+    # Creates a demo admin and three doctors on boot. Never enable in
+    # production: the seeded accounts share a published password.
+    enabled: ${CLINIC_SEED_ENABLED:false}
+
+  security:
+    # HS256 signing key. Must be at least 32 bytes. Generate with:
+    #   openssl rand -base64 48
+    jwt-secret: ${CLINIC_JWT_SECRET:local-development-only-secret-change-me-in-production-0000}
+    access-token-ttl: ${CLINIC_JWT_ACCESS_TTL:PT15M}
+    refresh-token-ttl: ${CLINIC_JWT_REFRESH_TTL:P7D}
+    # AES-256 key (base64, 32 bytes) used to encrypt stored Google refresh
+    # tokens at rest. Generate with: openssl rand -base64 32
+    encryption-key: ${CLINIC_ENCRYPTION_KEY:bG9jYWwtZGV2LWtleS0zMi1ieXRlcy1sb25nISEhIQ==}
+
+  booking:
+    # How long a patient may hold a slot while filling in the symptom form.
+    hold-duration: ${CLINIC_BOOKING_HOLD_DURATION:PT10M}
+    # How far ahead patients may book.
+    max-advance-days: ${CLINIC_BOOKING_MAX_ADVANCE_DAYS:60}
+    # Minimum notice required before an appointment start time.
+    min-notice: ${CLINIC_BOOKING_MIN_NOTICE:PT1H}
+
+  llm:
+    enabled: ${CLINIC_LLM_ENABLED:true}
+    base-url: ${CLINIC_LLM_BASE_URL:https://api.openai.com/v1}
+    api-key: ${CLINIC_OPENAI_API_KEY:}
+    model: ${CLINIC_LLM_MODEL:gpt-4o-mini}
+    timeout: ${CLINIC_LLM_TIMEOUT:PT30S}
+    # Generous because reasoning-capable models spend thinking tokens from
+    # this same budget. At 1200 the post-visit summary was truncated before
+    # it finished, which surfaces as unparseable JSON rather than short text.
+    max-output-tokens: ${CLINIC_LLM_MAX_TOKENS:4096}
+    temperature: ${CLINIC_LLM_TEMPERATURE:0.2}
+
+  google:
+    enabled: ${CLINIC_GOOGLE_CALENDAR_ENABLED:false}
+    client-id: ${CLINIC_GOOGLE_CLIENT_ID:}
+    client-secret: ${CLINIC_GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${CLINIC_GOOGLE_REDIRECT_URI:http://localhost:8080/api/v1/calendar/oauth/callback}
+
+  notifications:
+    from-address: ${CLINIC_MAIL_FROM:no-reply@clinic.local}
+    from-name: ${CLINIC_MAIL_FROM_NAME:City Clinic}
+    max-attempts: ${CLINIC_OUTBOX_MAX_ATTEMPTS:5}
+    # Backoff schedule between delivery attempts, one entry per retry.
+    backoff: ${CLINIC_OUTBOX_BACKOFF:PT1M,PT5M,PT30M,PT2H,PT12H}
+
+  scheduling:
+    outbox-poll-ms: ${CLINIC_OUTBOX_POLL_MS:15000}
+    outbox-batch-size: ${CLINIC_OUTBOX_BATCH_SIZE:50}
+    hold-sweep-ms: ${CLINIC_HOLD_SWEEP_MS:60000}
+    reminder-poll-ms: ${CLINIC_REMINDER_POLL_MS:60000}
+    # Time before an appointment at which the reminder email goes out.
+    appointment-reminder-lead: ${CLINIC_APPOINTMENT_REMINDER_LEAD:PT24H}
+
+# ---------------------------------------------------------------------
+# Resilience: the LLM and Google Calendar are untrusted collaborators.
+# Neither is allowed to fail a booking.
+# ---------------------------------------------------------------------
+resilience4j:
+  circuitbreaker:
+    instances:
+      llm:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+      googleCalendar:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+  retry:
+    instances:
+      llm:
+        # Generous because summary generation is asynchronous and off the user
+        # critical path - nobody is waiting on it, so riding out a provider
+        # demand spike is strictly better than degrading after three seconds.
+        # 2s + 4s + 8s + 16s covers a ~30s spike before falling back.
+        max-attempts: 5
+        wait-duration: 2s
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - com.clinic.appointments.llm.LlmTransientException
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  health:
+    # Mail is allowed to be down: sends are queued in the outbox and retried,
+    # so an unreachable SMTP host is not a service-health problem.
+    mail:
+      enabled: false
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+
+logging:
+  level:
+    com.clinic.appointments: ${CLINIC_LOG_LEVEL:INFO}
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN

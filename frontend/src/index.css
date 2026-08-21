@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/*
+  Design tokens.
+
+  A clinical product should read as calm and legible rather than branded. Deep
+  teal as the single accent, generous neutrals, and no gradients — the colour
+  budget is spent on urgency badges, where colour actually carries meaning.
+*/
+@theme {
+  --color-brand-50: #eef7f5;
+  --color-brand-100: #d3ebe6;
+  --color-brand-200: #a8d7cd;
+  --color-brand-300: #71bcae;
+  --color-brand-400: #429b8b;
+  --color-brand-500: #0f6b5c;
+  --color-brand-600: #0d5c4f;
+  --color-brand-700: #0b4a40;
+  --color-brand-800: #093b33;
+  --color-brand-900: #072e28;
+
+  --color-ink-50: #f7f8f9;
+  --color-ink-100: #eef0f2;
+  --color-ink-200: #e3e5e8;
+  --color-ink-300: #cbd0d6;
+  --color-ink-400: #9aa3ad;
+  --color-ink-500: #6b7280;
+  --color-ink-600: #4b5563;
+  --color-ink-700: #374151;
+  --color-ink-800: #1f2937;
+  --color-ink-900: #16181d;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-ink-50);
+  color: var(--color-ink-800);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard users without the default browser ring on click. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
