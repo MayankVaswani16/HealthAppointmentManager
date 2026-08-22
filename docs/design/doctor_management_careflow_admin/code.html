@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareFlow - Doctor Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-surface": "#e5e1e4",
+                      "tertiary-fixed-dim": "#ffb59e",
+                      "secondary-fixed": "#c9e6ff",
+                      "primary": "#4fdbc8",
+                      "tertiary-container": "#f38764",
+                      "inverse-surface": "#e5e1e4",
+                      "on-primary-fixed-variant": "#005048",
+                      "on-primary-container": "#00423b",
+                      "surface-container-high": "#2a2a2c",
+                      "surface-container-lowest": "#0e0e10",
+                      "outline-variant": "#3c4947",
+                      "on-primary": "#003731",
+                      "primary-fixed": "#71f8e4",
+                      "on-primary-fixed": "#00201c",
+                      "inverse-primary": "#006b5f",
+                      "on-secondary-fixed-variant": "#004c6e",
+                      "surface-tint": "#4fdbc8",
+                      "background": "#131315",
+                      "on-secondary-fixed": "#001e2f",
+                      "tertiary-fixed": "#ffdbd0",
+                      "tertiary": "#ffb59e",
+                      "surface-variant": "#353437",
+                      "surface-container": "#201f22",
+                      "on-error-container": "#ffdad6",
+                      "on-secondary-container": "#00344e",
+                      "outline": "#859490",
+                      "on-secondary": "#00344d",
+                      "on-tertiary": "#5e1800",
+                      "surface": "#131315",
+                      "surface-container-low": "#1c1b1d",
+                      "surface-container-highest": "#353437",
+                      "on-surface-variant": "#bbcac6",
+                      "on-tertiary-container": "#6c2106",
+                      "error-container": "#93000a",
+                      "on-tertiary-fixed": "#3a0b00",
+                      "surface-bright": "#39393b",
+                      "surface-dim": "#131315",
+                      "secondary-container": "#00a2e6",
+                      "on-tertiary-fixed-variant": "#7c2d11",
+                      "on-error": "#690005",
+                      "error": "#ffb4ab",
+                      "primary-container": "#14b8a6",
+                      "on-background": "#e5e1e4",
+                      "secondary-fixed-dim": "#89ceff",
+                      "secondary": "#89ceff",
+                      "primary-fixed-dim": "#4fdbc8",
+                      "inverse-on-surface": "#313032"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xl": "40px",
+                      "margin-mobile": "16px",
+                      "xs": "4px",
+                      "gutter": "24px",
+                      "unit": "4px",
+                      "md": "16px",
+                      "lg": "24px",
+                      "sm": "8px",
+                      "container-max": "1440px"
+              },
+              "fontFamily": {
+                      "label-sm": [
+                              "Geist"
+                      ],
+                      "title-md": [
+                              "Geist"
+                      ],
+                      "body-base": [
+                              "Geist"
+                      ],
+                      "headline-lg": [
+                              "Geist"
+                      ],
+                      "headline-lg-mobile": [
+                              "Geist"
+                      ],
+                      "mono-data": [
+                              "Geist Mono"
+                      ],
+                      "display-lg": [
+                              "Geist"
+                      ]
+              },
+              "fontSize": {
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "title-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-base": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "letterSpacing": "0em",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "mono-data": [
+                              "13px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "-0.04em",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400&display=swap');
+        
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glow-active {
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.15);
+        }
+        
+        .ambient-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.05;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .table-row-hover:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-base min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+<!-- Ambient Lighting -->
+<div class="ambient-blob bg-primary w-[500px] h-[500px] top-[-100px] left-[-100px]"></div>
+<div class="ambient-blob bg-secondary w-[600px] h-[600px] bottom-[-200px] right-[-100px]"></div>
+<!-- SideNavBar -->
+<nav class="hidden md:flex h-screen w-64 fixed left-0 top-0 bg-surface dark:bg-surface border-r border-outline-variant dark:border-outline-variant transition-all duration-200 ease-in-out flex-col py-xl px-md z-40">
+<div class="flex items-center gap-sm mb-xl px-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center border border-outline-variant">
+<img alt="CareFlow Logo" class="w-6 h-6 object-contain" data-alt="A minimalist, clinical logo icon representing a stylized cross or medical heartbeat, rendered in crisp white lines on a dark background. High-tech and professional. Deep charcoal base with teal accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv87ojjfnykzqtyD5bOUEv1e7_FdYprLPLK0MjgeMLI0yxbCmAJ8RJxgrKgP6vPY27ssvQPXGrv19m__CeIyHm4XpMSXc72_XsGtrpZ9DUK0a0l9yRuczwYQIGeD46RvH-15tg0BR9GsLkmePZe9qINR5iGhvN8u3-e9M660ohJQr_uvhQx3sO_4AGIPJeqnAlDH0xq496MAohIVfgA9rMkcAr9YgUi1LYKK48m_yHdr8q6rOZITTK"/>
+</div>
+<div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary leading-tight">CareFlow</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Clinical Precision</p>
+</div>
+</div>
+<button class="w-full bg-primary-container text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider py-md px-md rounded-lg mb-xl flex items-center justify-center gap-sm hover:bg-primary-fixed-dim transition-colors glow-active">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+            Book New
+        </button>
+<div class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-md px-sm py-md rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-title-md text-title-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-sm py-md rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">event_available</span>
+<span class="font-title-md text-title-md">Appointments</span>
+</a>
+<a class="flex items-center gap-md px-sm py-md rounded-lg bg-surface-container-highest text-primary dark:text-primary font-bold border-r-2 border-primary glow-active transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-title-md text-title-md">Patients/Doctors</span>
+</a>
+<a class="flex items-center gap-md px-sm py-md rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="font-title-md text-title-md">Calendar</span>
+</a>
+<div class="mt-auto">
+<a class="flex items-center gap-md px-sm py-md rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-title-md text-title-md">Settings</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- TopAppBar -->
+<header class="hidden md:flex fixed top-0 right-0 left-64 h-16 bg-surface/80 dark:bg-surface/80 backdrop-blur-md border-b border-outline-variant dark:border-outline-variant items-center justify-between px-lg w-[calc(100%-16rem)] z-30 transition-opacity duration-150">
+<div class="flex items-center w-96">
+<!-- Search bar on left as requested -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container h-10 pl-10 pr-sm rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-on-surface placeholder:text-on-surface-variant font-body-base text-body-base transition-colors glow-active" placeholder="Search system..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="h-8 w-px bg-outline-variant mx-sm"></div>
+<button class="flex items-center gap-sm rounded-full border border-outline-variant p-1 pr-sm hover:border-primary transition-colors">
+<img alt="User profile" class="w-8 h-8 rounded-full object-cover" data-alt="A professional headshot of a female doctor in a dark clinical setting, well lit with soft rim lighting. Modern, high-end healthcare aesthetics. Deep shadows with a subtle cool toned fill light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5tjkwOoCrGA7AmUUqzXsNIwDhpva7hQ1eBuAhVOUcBTlrwo0mFJB90QqisrRnYLD_PZSFUV89GJe8LdArIRli89zfD81zEtLAEvHA01ovezqvBRsBC65_9ywREBDqv49rBsKJl4o1N4baDFs1n5IwJVIRmdpp0DP245DqUqClT2iRM5oK8Bw0NCyT0tlRIbdpFO-0hS9Ar_MicludaXf_CC71pQ0cJfU0nOY9ZCzupVASxJRyEjSb"/>
+<span class="font-label-sm text-label-sm">Admin</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-20 p-md md:p-xl max-w-container-max mx-auto min-h-screen">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-xl gap-md">
+<div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface tracking-tight mb-xs">Doctor Directory</h2>
+<p class="font-body-base text-body-base text-on-surface-variant">Manage clinical staff, specialties, and schedules.</p>
+</div>
+<button class="bg-primary-container text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider py-md px-lg rounded-lg flex items-center gap-sm hover:bg-primary-fixed-dim transition-colors glow-active shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+                Add New Doctor
+            </button>
+</div>
+<!-- Toolbar / Filters -->
+<div class="glass-panel rounded-xl p-sm mb-md flex flex-col lg:flex-row gap-sm items-center justify-between">
+<div class="flex items-center gap-sm w-full lg:w-auto">
+<div class="relative w-full lg:w-72">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface h-10 pl-10 pr-sm rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-on-surface placeholder:text-on-surface-variant font-body-base text-body-base transition-colors" placeholder="Search doctors by name or email..." type="text"/>
+</div>
+<button class="h-10 px-md flex items-center gap-xs rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-high transition-colors shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">filter_list</span>
+<span class="font-label-sm text-label-sm hidden sm:inline">Filters</span>
+</button>
+</div>
+<div class="flex items-center gap-sm w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0 hide-scrollbar">
+<select class="bg-surface h-10 px-md rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary text-on-surface font-label-sm text-label-sm appearance-none pr-xl relative cursor-pointer">
+<option value="">All Specialties</option>
+<option value="cardio">Cardiology</option>
+<option value="neuro">Neurology</option>
+<option value="pedia">Pediatrics</option>
+</select>
+<select class="bg-surface h-10 px-md rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary text-on-surface font-label-sm text-label-sm appearance-none pr-xl relative cursor-pointer">
+<option value="">All Statuses</option>
+<option value="duty">On Duty</option>
+<option value="off">Off Duty</option>
+<option value="leave">On Leave</option>
+</select>
+</div>
+</div>
+<!-- Data Table Container -->
+<div class="glass-panel rounded-xl overflow-hidden border border-outline-variant">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[rgba(255,255,255,0.05)] bg-surface-container-lowest/50">
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Doctor</th>
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Specialization</th>
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Working Hours</th>
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Slot Duration</th>
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Status</th>
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider text-right">Upcoming Appts</th>
+<th class="py-sm px-md font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider text-center">Actions</th>
+</tr>
+</thead>
+<tbody class="font-body-base text-body-base">
+<!-- Row 1 -->
+<tr class="border-b border-[rgba(255,255,255,0.05)] table-row-hover transition-colors">
+<td class="py-md px-md">
+<div class="flex items-center gap-md">
+<img alt="Dr. Marcus Vance" class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="Professional headshot of a male cardiologist in his 40s wearing scrubs in a dimly lit high-tech clinic. Serious expression. Dark background with subtle teal rim light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnZu7ozVZCIzLyjfHkfNcOoy-LvfD05hG5T1qtAotA0yEYyusPN3BZWUPq-hW7EDu9BEV9P_WNMfuEvEoXLR9AotFKSwORWsV-kMidXORqJvSz3a0fH-caUoxZ4wiVRdRlNXLNNeKRdo4P7-wEkV3Vbpo59UOJAJTFsMP2eLe4VfHQtgBqFD_UdBIyAfgx5Xp0VT3k7IfBH5HyK24zbc1fpdWYinvppOZj7RQpRlMwWAZw7Ixt9ohm"/>
+<div>
+<p class="font-title-md text-[16px] font-medium text-on-surface">Dr. Marcus Vance</p>
+<p class="font-mono-data text-mono-data text-on-surface-variant">m.vance@careflow.io</p>
+</div>
+</div>
+</td>
+<td class="py-md px-md text-on-surface">Cardiology</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">08:00 - 16:00</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">30 min</td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 rounded-full bg-[rgba(20,184,166,0.1)] border border-[rgba(20,184,166,0.2)] text-primary font-label-sm text-[11px] uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                                    On Duty
+                                </span>
+</td>
+<td class="py-md px-md text-right font-mono-data text-mono-data text-on-surface">12</td>
+<td class="py-md px-md text-center">
+<div class="flex items-center justify-center gap-xs">
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="View Details">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-[rgba(255,255,255,0.05)] table-row-hover transition-colors">
+<td class="py-md px-md">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full border border-outline-variant bg-surface-container-high flex items-center justify-center font-title-md text-[16px] text-primary">SC</div>
+<div>
+<p class="font-title-md text-[16px] font-medium text-on-surface">Dr. Sarah Chen</p>
+<p class="font-mono-data text-mono-data text-on-surface-variant">s.chen@careflow.io</p>
+</div>
+</div>
+</td>
+<td class="py-md px-md text-on-surface">Neurology</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">09:00 - 17:00</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">45 min</td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 rounded-full bg-surface-container-highest border border-outline-variant text-on-surface-variant font-label-sm text-[11px] uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                                    Off Duty
+                                </span>
+</td>
+<td class="py-md px-md text-right font-mono-data text-mono-data text-on-surface">4</td>
+<td class="py-md px-md text-center">
+<div class="flex items-center justify-center gap-xs">
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="View Details">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-[rgba(255,255,255,0.05)] table-row-hover transition-colors">
+<td class="py-md px-md">
+<div class="flex items-center gap-md">
+<img alt="Dr. Elena Rossi" class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="Professional headshot of a friendly female pediatrician in her 30s. Warm clinical lighting over a dark background. High end corporate portrait style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDln4x1w4_e3R7YiyykSoVzxee90oUHxwxlYIznuESx28SJmyz2urG0OiQQwt6kNIRjgxTS8po46prJlm4pbUcuR6LCzpCv0HDh74NA4tOPnk5mVVeDmlkp3VdVGjGVOrFm6s574gnXcFXAcHuAcRuRTHA5hNuYUD7ltghToVIukxoORGffcWnWA3huMJMAJVP4h3Ed4feuxs3LHDza_RvE_1pEF0nck12QQ97RSEwGPqlbLvSRInZX"/>
+<div>
+<p class="font-title-md text-[16px] font-medium text-on-surface">Dr. Elena Rossi</p>
+<p class="font-mono-data text-mono-data text-on-surface-variant">e.rossi@careflow.io</p>
+</div>
+</div>
+</td>
+<td class="py-md px-md text-on-surface">Pediatrics</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">10:00 - 18:00</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">20 min</td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 rounded-full bg-[rgba(20,184,166,0.1)] border border-[rgba(20,184,166,0.2)] text-primary font-label-sm text-[11px] uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                                    On Duty
+                                </span>
+</td>
+<td class="py-md px-md text-right font-mono-data text-mono-data text-on-surface">18</td>
+<td class="py-md px-md text-center">
+<div class="flex items-center justify-center gap-xs">
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="View Details">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="border-b border-[rgba(255,255,255,0.05)] table-row-hover transition-colors opacity-75">
+<td class="py-md px-md">
+<div class="flex items-center gap-md">
+<img alt="Dr. James Sterling" class="w-10 h-10 rounded-full border border-outline-variant object-cover grayscale" data-alt="Professional headshot of a male orthopedic surgeon in his 50s. Serious, authoritative. Cinematic lighting on a deep charcoal background with subtle cyan highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuFLmL0vVnrWcSozH5EqMAtT9_H6gOwM-rCbFuJIbWgUri2YLdk-d9V4fwiyN3eNxMWwMDkeICKl4wHI-IUIjY5DXDjXTqdu4r7g6pdIDvobY_ZxhH3DZVeJRg91GVdba1q8AjC7M41bNwxQ3O6LHkUVUWOmOIVhUOHP-hkluPDhA7oyBFiA3QyAS83kTWB5OVyFL5PKtvD2sFU7h6CzCIV3W1DC2tP6QD_CNx7c2HVyginliGQz8U"/>
+<div>
+<p class="font-title-md text-[16px] font-medium text-on-surface">Dr. James Sterling</p>
+<p class="font-mono-data text-mono-data text-on-surface-variant">j.sterling@careflow.io</p>
+</div>
+</div>
+</td>
+<td class="py-md px-md text-on-surface">Orthopedics</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">--:-- - --:--</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">30 min</td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 rounded-full bg-[rgba(243,135,100,0.1)] border border-[rgba(243,135,100,0.2)] text-tertiary-container font-label-sm text-[11px] uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+                                    On Leave
+                                </span>
+</td>
+<td class="py-md px-md text-right font-mono-data text-mono-data text-on-surface">0</td>
+<td class="py-md px-md text-center">
+<div class="flex items-center justify-center gap-xs">
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="View Details">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="table-row-hover transition-colors">
+<td class="py-md px-md">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full border border-outline-variant bg-surface-container-high flex items-center justify-center font-title-md text-[16px] text-primary">AK</div>
+<div>
+<p class="font-title-md text-[16px] font-medium text-on-surface">Dr. Aisha Khan</p>
+<p class="font-mono-data text-mono-data text-on-surface-variant">a.khan@careflow.io</p>
+</div>
+</div>
+</td>
+<td class="py-md px-md text-on-surface">Dermatology</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">11:00 - 19:00</td>
+<td class="py-md px-md font-mono-data text-mono-data text-on-surface-variant">15 min</td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-xs px-2 py-1 rounded-full bg-[rgba(20,184,166,0.1)] border border-[rgba(20,184,166,0.2)] text-primary font-label-sm text-[11px] uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                                    On Duty
+                                </span>
+</td>
+<td class="py-md px-md text-right font-mono-data text-mono-data text-on-surface">24</td>
+<td class="py-md px-md text-center">
+<div class="flex items-center justify-center gap-xs">
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="View Details">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" title="Edit">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="border-t border-[rgba(255,255,255,0.05)] bg-surface-container-lowest/50 p-sm flex items-center justify-between">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Showing 1 to 5 of 42 doctors</p>
+<div class="flex items-center gap-xs">
+<button class="w-8 h-8 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded border border-primary bg-[rgba(20,184,166,0.1)] flex items-center justify-center text-primary font-mono-data text-[13px]">1</button>
+<button class="w-8 h-8 rounded border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors font-mono-data text-[13px]">2</button>
+<button class="w-8 h-8 rounded border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors font-mono-data text-[13px]">3</button>
+<span class="text-on-surface-variant px-1">...</span>
+<button class="w-8 h-8 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<style>
+        /* Hide scrollbar for filter section */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</body></html>

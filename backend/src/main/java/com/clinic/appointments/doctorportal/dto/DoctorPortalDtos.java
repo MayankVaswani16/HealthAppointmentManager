@@ -7,6 +7,7 @@ import com.clinic.appointments.llm.dto.LlmResults.UrgencyLevel;
 import com.clinic.appointments.symptom.SymptomSubmission;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -95,4 +96,22 @@ public final class DoctorPortalDtos {
                     hasSummary ? summary.getGeneratedAt() : null);
         }
     }
+
+    /**
+     * What marking a date as leave would cost, before it is done.
+     *
+     * <p>Returned by the preview route so the confirmation can name a number
+     * rather than warning vaguely that "appointments may be cancelled".
+     */
+    public record LeaveImpact(
+            LocalDate date,
+            int appointmentsToCancel
+    ) {}
+
+    /** A day the doctor has already booked off. */
+    public record LeaveEntry(
+            UUID id,
+            LocalDate date,
+            String reason
+    ) {}
 }

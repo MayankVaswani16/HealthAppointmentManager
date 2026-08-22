@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Post-Visit AI Summary</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ffb4ab",
+                        "primary-container": "#14b8a6",
+                        "on-surface-variant": "#bbcac6",
+                        "tertiary-container": "#f38764",
+                        "on-tertiary-fixed": "#3a0b00",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#5e1800",
+                        "tertiary": "#ffb59e",
+                        "surface-container-high": "#2a2a2c",
+                        "on-primary": "#003731",
+                        "on-primary-container": "#00423b",
+                        "primary-fixed-dim": "#4fdbc8",
+                        "inverse-primary": "#006b5f",
+                        "tertiary-fixed-dim": "#ffb59e",
+                        "on-tertiary-container": "#6c2106",
+                        "on-secondary-fixed": "#001e2f",
+                        "on-surface": "#e5e1e4",
+                        "surface-container-lowest": "#0e0e10",
+                        "tertiary-fixed": "#ffdbd0",
+                        "surface-dim": "#131315",
+                        "secondary-fixed-dim": "#89ceff",
+                        "surface-bright": "#39393b",
+                        "secondary-container": "#00a2e6",
+                        "on-secondary-container": "#00344e",
+                        "on-primary-fixed-variant": "#005048",
+                        "surface-variant": "#353437",
+                        "on-primary-fixed": "#00201c",
+                        "surface-tint": "#4fdbc8",
+                        "surface": "#131315",
+                        "error-container": "#93000a",
+                        "surface-container": "#201f22",
+                        "surface-container-low": "#1c1b1d",
+                        "inverse-on-surface": "#313032",
+                        "surface-container-highest": "#353437",
+                        "background": "#131315",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed-variant": "#7c2d11",
+                        "secondary-fixed": "#c9e6ff",
+                        "outline-variant": "#3c4947",
+                        "primary-fixed": "#71f8e4",
+                        "outline": "#859490",
+                        "secondary": "#89ceff",
+                        "primary": "#4fdbc8",
+                        "inverse-surface": "#e5e1e4",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "on-background": "#e5e1e4",
+                        "on-secondary": "#00344d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1440px",
+                        "xl": "40px",
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "sm": "8px",
+                        "gutter": "24px",
+                        "xs": "4px",
+                        "md": "16px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "body-base": ["Geist"],
+                        "title-md": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "mono-data": ["Geist Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "label-sm": ["Geist"]
+                    },
+                    "fontSize": {
+                        "body-base": ["14px", { "lineHeight": "1.6", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "title-md": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "mono-data": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .ai-glow-border {
+            position: relative;
+            background: rgba(24, 24, 27, 0.8);
+            border-radius: 0.5rem;
+        }
+        
+        .ai-glow-border::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 0.6rem;
+            padding: 1px;
+            background: linear-gradient(45deg, #14b8a6, #00a2e6, #14b8a6);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            background-size: 200% 200%;
+            animation: gradient-shift 4s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .ambient-blob {
+            position: absolute;
+            filter: blur(100px);
+            opacity: 0.05;
+            z-index: -1;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-base overflow-x-hidden min-h-screen">
+<!-- Ambient Lighting Background -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index: -1;">
+<div class="ambient-blob bg-primary-container w-[600px] h-[600px] top-[-200px] right-[-200px]"></div>
+<div class="ambient-blob bg-secondary-container w-[500px] h-[500px] bottom-[-100px] left-[10%]"></div>
+</div>
+<!-- SideNavBar (from JSON) -->
+<nav class="bg-surface dark:bg-surface text-primary dark:text-primary font-body-base text-body-base h-screen w-64 fixed left-0 top-0 border-r border-outline-variant dark:border-outline-variant flex flex-col h-full py-xl px-md z-50">
+<div class="mb-xl px-md">
+<div class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary mb-1">CareFlow</div>
+<div class="text-on-surface-variant text-label-sm font-label-sm">Clinical Precision</div>
+</div>
+<ul class="flex flex-col gap-sm flex-1">
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-md bg-surface-container-high/50 text-primary dark:text-primary font-bold border-r-2 border-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                    Dashboard
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">event_available</span>
+                    Appointments
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">group</span>
+                    Patients/Doctors
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+                    Calendar
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-primary transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
+</li>
+</ul>
+<div class="mt-auto pt-xl">
+<button class="w-full bg-primary-container text-on-primary-container font-title-md text-title-md py-sm rounded-md hover:bg-primary transition-colors flex items-center justify-center gap-sm shadow-[0_0_20px_rgba(20,184,166,0.15)]">
+<span class="material-symbols-outlined">add</span>
+                Book New
+            </button>
+</div>
+</nav>
+<!-- TopAppBar (from JSON + Specific Context) -->
+<header class="bg-surface/80 dark:bg-surface/80 backdrop-blur-md text-primary dark:text-primary font-title-md text-title-md fixed top-0 right-0 left-64 h-16 border-b border-outline-variant dark:border-outline-variant transition-opacity duration-150 flex items-center justify-between px-lg z-40">
+<div class="flex items-center gap-md">
+<span class="text-on-surface font-title-md text-title-md">Your Visit Summary</span>
+</div>
+<div class="flex items-center gap-lg">
+<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="A small, professional headshot photograph of a user, well-lit in a studio setting, suitable for a dark-mode clinical UI profile icon." src="https://lh3.googleusercontent.com/aida-public/AB6AXuACpeBpjeVb1Q03rHPPHWew4ClbMFRHMrHcgU6orL1a_MXFOEajJ43bGpOtiIVNn7oaPQqJS_bjfvxdt5mtaf-LkYd8pZ6d9EBUzKgLFdBrL6NGr5bJSFXfkQCnBRhp1PfuGFp5AbsjsUyFqOOjHrtc8hCVCr6UF4CCuuPCeST35XV8M3Frw1M9xR2mpzeJysYAAmm-nzyXPIzMPxYJXzn4wV3f1pRC3n067p--1Vb5Hzowf5yP9I5t"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-64 pt-16 min-h-screen p-xl">
+<div class="max-w-[1000px] mx-auto w-full">
+<!-- Success Header -->
+<div class="mb-xl flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container border border-primary-container/30">
+<span class="material-symbols-outlined font-display-lg" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-1">Your Visit Summary is Ready</h1>
+<div class="flex items-center gap-md text-on-surface-variant text-body-base font-body-base">
+<span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px]">person</span> Dr. Sarah Jenkins</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px]">calendar_today</span> Oct 24, 2024</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[16px]">monitor_heart</span> Hypertension Review</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg mb-xl">
+<!-- What We Discussed (Spans 2 columns) -->
+<div class="md:col-span-2 glass-panel p-lg rounded-lg flex flex-col h-full">
+<div class="flex items-center gap-sm mb-md text-on-surface">
+<span class="material-symbols-outlined text-primary-container">chat</span>
+<h2 class="font-title-md text-title-md">What We Discussed</h2>
+</div>
+<p class="text-on-surface-variant leading-relaxed">
+                        We reviewed your recent blood pressure readings. While your baseline remains stable, we discussed the importance of managing daily stress levels and closely monitoring your intake of high-sodium foods, especially during evening meals.
+                    </p>
+</div>
+<!-- Doctor's Assessment -->
+<div class="ai-glow-border p-lg flex flex-col h-full">
+<div class="flex items-center gap-sm mb-md text-on-surface">
+<span class="material-symbols-outlined text-secondary-container">psychology</span>
+<h2 class="font-title-md text-title-md">Assessment</h2>
+</div>
+<p class="text-on-surface-variant leading-relaxed flex-1">
+                        Overall, excellent progress. The slight elevation in evening readings is expected, but adjustments to your evening routine should bring those back into optimal range. Keep up the good work.
+                    </p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg mb-xl">
+<!-- Medication Updates -->
+<div class="glass-panel p-lg rounded-lg">
+<div class="flex items-center gap-sm mb-md text-on-surface">
+<span class="material-symbols-outlined text-tertiary-container">medication</span>
+<h2 class="font-title-md text-title-md">Medication Updates</h2>
+</div>
+<div class="flex flex-col gap-md">
+<!-- Med 1 -->
+<div class="bg-surface-container-low p-md rounded-md border border-outline-variant/50">
+<div class="flex justify-between items-start mb-sm">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Lisinopril 10mg</h3>
+<p class="text-on-surface-variant text-label-sm font-label-sm mt-1">1 tablet daily (morning)</p>
+</div>
+<span class="bg-surface-variant text-on-surface px-2 py-1 rounded text-label-sm font-label-sm border border-outline-variant/30 flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                                    Continue
+                                </span>
+</div>
+<p class="text-on-surface-variant text-sm border-t border-outline-variant/30 pt-sm mt-sm">Continue taking as prescribed.</p>
+</div>
+<!-- Med 2 -->
+<div class="bg-surface-container-low p-md rounded-md border border-outline-variant/50 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-secondary-container"></div>
+<div class="flex justify-between items-start mb-sm pl-sm">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Atorvastatin 20mg</h3>
+<p class="text-on-surface-variant text-label-sm font-label-sm mt-1">1 tablet daily (evening)</p>
+</div>
+<span class="bg-secondary-container/10 text-secondary-container px-2 py-1 rounded text-label-sm font-label-sm border border-secondary-container/30">
+                                    New
+                                </span>
+</div>
+<p class="text-on-surface-variant text-sm border-t border-outline-variant/30 pt-sm mt-sm pl-sm">New prescription added to manage cholesterol levels.</p>
+</div>
+</div>
+</div>
+<!-- Next Steps -->
+<div class="glass-panel p-lg rounded-lg flex flex-col">
+<div class="flex items-center gap-sm mb-md text-on-surface">
+<span class="material-symbols-outlined text-primary-container">task_alt</span>
+<h2 class="font-title-md text-title-md">Your Next Steps</h2>
+</div>
+<div class="flex-1">
+<ul class="flex flex-col gap-sm">
+<li class="flex items-start gap-md bg-surface-container-low p-sm rounded border border-outline-variant/30 hover:border-primary-container/50 transition-colors cursor-pointer group">
+<div class="mt-0.5 text-outline group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">radio_button_unchecked</span>
+</div>
+<span class="text-on-surface">Monitor blood pressure twice daily</span>
+</li>
+<li class="flex items-start gap-md bg-surface-container-low p-sm rounded border border-outline-variant/30 hover:border-primary-container/50 transition-colors cursor-pointer group">
+<div class="mt-0.5 text-outline group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">radio_button_unchecked</span>
+</div>
+<span class="text-on-surface">Schedule blood work in 4 weeks</span>
+</li>
+<li class="flex items-start gap-md bg-surface-container-low p-sm rounded border border-outline-variant/30 hover:border-primary-container/50 transition-colors cursor-pointer group">
+<div class="mt-0.5 text-outline group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[20px]">radio_button_unchecked</span>
+</div>
+<span class="text-on-surface">Limit sodium intake (especially evenings)</span>
+</li>
+</ul>
+</div>
+<!-- Follow up -->
+<div class="mt-lg pt-md border-t border-outline-variant/50 bg-surface-container-high/30 -mx-lg -mb-lg p-lg rounded-b-lg flex items-center justify-between">
+<div>
+<div class="text-on-surface font-title-md text-title-md mb-1">Follow-up Appointment</div>
+<div class="text-on-surface-variant text-label-sm font-label-sm">Recommended in 3 months (Jan 2025)</div>
+</div>
+<button class="bg-primary-container text-on-primary-container px-md py-sm rounded hover:bg-primary transition-colors font-title-md text-title-md shadow-[0_0_15px_rgba(20,184,166,0.1)]">
+                            Schedule Now
+                        </button>
+</div>
+</div>
+</div>
+<!-- Footer Note -->
+<div class="text-center text-on-surface-variant/70 text-label-sm font-label-sm flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+                AI-generated from doctor's notes. Always refer to your official medical record.
+            </div>
+</div>
+</main>
+</body></html>

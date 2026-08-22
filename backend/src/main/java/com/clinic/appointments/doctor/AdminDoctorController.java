@@ -3,6 +3,7 @@ package com.clinic.appointments.doctor;
 import com.clinic.appointments.doctor.dto.DoctorDtos.CreateDoctorRequest;
 import com.clinic.appointments.doctor.dto.DoctorDtos.CreateLeaveRequest;
 import com.clinic.appointments.doctor.dto.DoctorDtos.DoctorDetail;
+import com.clinic.appointments.doctor.dto.DoctorDtos.DoctorSummary;
 import com.clinic.appointments.doctor.dto.DoctorDtos.LeaveCreatedResponse;
 import com.clinic.appointments.doctor.dto.DoctorDtos.LeaveView;
 import com.clinic.appointments.doctor.dto.DoctorDtos.SetWorkingHoursRequest;
@@ -43,6 +44,19 @@ import java.util.UUID;
 public class AdminDoctorController {
 
     private final DoctorService doctorService;
+
+    /**
+     * Every doctor, deactivated ones included.
+     *
+     * The public {@code GET /doctors} hides inactive profiles by design; the admin
+     * console needs them visible, or deactivating a doctor would remove the only
+     * route to reactivating them.
+     */
+    @Operation(summary = "All doctors, including deactivated")
+    @GetMapping
+    public List<DoctorSummary> list() {
+        return doctorService.listAll();
+    }
 
     @Operation(summary = "Create a doctor account and profile")
     @PostMapping
@@ -110,6 +124,20 @@ public class AdminDoctorController {
             @PathVariable UUID doctorId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         doctorService.removeLeave(doctorId, date);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Permanently deletes a doctor who has never been booked.
+     *
+     * Returns 409 for anyone with appointment history — those are clinical records,
+     * and the right action there is to deactivate via PATCH, which hides the doctor
+     * from patients without destroying anything.
+     */
+    @Operation(summary = "Delete a doctor. Only possible when they have no appointment history.")
+    @DeleteMapping("/{doctorId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID doctorId) {
+        doctorService.deleteDoctor(doctorId);
         return ResponseEntity.noContent().build();
     }
 }

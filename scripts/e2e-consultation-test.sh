@@ -8,6 +8,33 @@ set -uo pipefail
 BASE="${BASE:-http://localhost:8080}"
 PASS=0; FAIL=0; STAMP=$(date +%s)
 
+# Seeded logins depend on CLINIC_SEED_EMAIL_BASE, so they are read from the server
+# rather than hard-coded here. Falls back to the @clinic.local defaults if the
+# demo-accounts endpoint is absent (seeding switched off).
+# Test recipients are routed into the same inbox as the seeded accounts when a
+# real relay is configured. Sending to @example.com through a live SMTP provider
+# generates hard bounces, and a bounce rate is what gets a free sending account
+# suspended. Falls back to @example.com when no base is in use.
+test_address() { # test_address <local-part-prefix>
+  local admin local_part domain
+  admin=$(demo_email Admin "")
+  case "$admin" in
+    *+*@*) local_part="${admin%%+*}"; domain="${admin#*@}";
+           echo "${local_part}+$1@${domain}" ;;
+    *)     echo "$1@example.com" ;;
+  esac
+}
+
+demo_email() { # demo_email <Admin|Doctor> <fallback>
+  local found
+  found=$(curl -s "$BASE/api/v1/demo-accounts" | node -e "
+let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{
+  const o=JSON.parse(d);const a=(o.accounts||[]).find(x=>x.label==='$1');
+  console.log(a?a.email:'')}catch(e){console.log('')}})" 2>/dev/null)
+  [ -n "$found" ] && echo "$found" || echo "$2"
+}
+
+
 jf() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const o=JSON.parse(d);const p='$1'.split('.');let v=o;for(const k of p)v=v?.[k];console.log(typeof v==='object'?JSON.stringify(v):(v??''))}catch(e){console.log('')}})"; }
 check() { if [ "$2" = "$3" ]; then echo "  PASS  $1"; PASS=$((PASS+1)); else echo "  FAIL  $1 (got '$2', expected '$3')"; FAIL=$((FAIL+1)); fi; }
 ok() { if [ -n "$2" ]; then echo "  PASS  $1"; PASS=$((PASS+1)); else echo "  FAIL  $1"; FAIL=$((FAIL+1)); fi; }
@@ -16,14 +43,14 @@ echo "=== setup: booked and confirmed appointment ==="
 DOC_ID=$(curl -s "$BASE/api/v1/doctors" | jf content.0.id)
 SLOT=$(curl -s "$BASE/api/v1/availability/$DOC_ID" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const o=JSON.parse(d);for(const day of o.days||[]){const f=(day.slots||[]).find(s=>s.available);if(f){console.log(f.startsAt);return;}}console.log('')})")
 PAT=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
-  -d "{\"email\":\"consult.$STAMP@example.com\",\"password\":\"Passw0rd!23\",\"fullName\":\"Ravi Kumar\"}" | jf accessToken)
+  -d "{\"email\":\"$(test_address consult.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"Ravi Kumar\"}" | jf accessToken)
 APPT=$(curl -s -X POST "$BASE/api/v1/appointments/hold" -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" -d "{\"doctorId\":\"$DOC_ID\",\"startsAt\":\"$SLOT\"}" | jf appointmentId)
 curl -s -o /dev/null -X POST "$BASE/api/v1/appointments/$APPT/confirm" -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d '{"reasonForVisit":"Sore throat and fever","symptoms":{"description":"Sore throat and fever for three days, painful to swallow.","durationDays":3,"severity":"MODERATE"}}'
 DOC=$(curl -s -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json" \
-  -d '{"email":"dr.mehta@clinic.local","password":"Passw0rd!23"}' | jf accessToken)
+  -d "{\"email\":\"$(demo_email Doctor dr.mehta@clinic.local)\",\"password\":\"Passw0rd!23\"}" | jf accessToken)
 ok "appointment prepared" "$APPT"
 
 echo
@@ -71,7 +98,7 @@ ok   "medication schedule present"       "$(echo "$SUM" | jf medicationSchedule)
 echo
 echo "=== 6. patient cannot read another patient's summary ==="
 OTHER=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
-  -d "{\"email\":\"nosy.$STAMP@example.com\",\"password\":\"Passw0rd!23\",\"fullName\":\"Nosy Person\"}" | jf accessToken)
+  -d "{\"email\":\"$(test_address nosy.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"Nosy Person\"}" | jf accessToken)
 FORBIDDEN=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/api/v1/appointments/$APPT/summary" -H "Authorization: Bearer $OTHER")
 check "other patient gets 403" "$FORBIDDEN" "403"
 

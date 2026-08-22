@@ -7,6 +7,33 @@ BASE="${BASE:-http://localhost:8080}"
 PASS=0
 FAIL=0
 
+# Seeded logins depend on CLINIC_SEED_EMAIL_BASE, so they are read from the server
+# rather than hard-coded here. Falls back to the @clinic.local defaults if the
+# demo-accounts endpoint is absent (seeding switched off).
+# Test recipients are routed into the same inbox as the seeded accounts when a
+# real relay is configured. Sending to @example.com through a live SMTP provider
+# generates hard bounces, and a bounce rate is what gets a free sending account
+# suspended. Falls back to @example.com when no base is in use.
+test_address() { # test_address <local-part-prefix>
+  local admin local_part domain
+  admin=$(demo_email Admin "")
+  case "$admin" in
+    *+*@*) local_part="${admin%%+*}"; domain="${admin#*@}";
+           echo "${local_part}+$1@${domain}" ;;
+    *)     echo "$1@example.com" ;;
+  esac
+}
+
+demo_email() { # demo_email <Admin|Doctor> <fallback>
+  local found
+  found=$(curl -s "$BASE/api/v1/demo-accounts" | node -e "
+let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{
+  const o=JSON.parse(d);const a=(o.accounts||[]).find(x=>x.label==='$1');
+  console.log(a?a.email:'')}catch(e){console.log('')}})" 2>/dev/null)
+  [ -n "$found" ] && echo "$found" || echo "$2"
+}
+
+
 jsonf() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const o=JSON.parse(d);const p='$1'.split('.');let v=o;for(const k of p)v=v?.[k];console.log(v??'')}catch(e){console.log('')}})"; }
 
 check() { # check <label> <actual> <expected>
@@ -16,7 +43,7 @@ check() { # check <label> <actual> <expected>
 
 echo "=== 1. admin signs in ==="
 ADMIN_TOK=$(curl -s -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json" \
-  -d '{"email":"admin@clinic.local","password":"Passw0rd!23"}' | jsonf accessToken)
+  -d "{\"email\":\"$(demo_email Admin admin@clinic.local)\",\"password\":\"Passw0rd!23\"}" | jsonf accessToken)
 [ -n "$ADMIN_TOK" ] && { echo "  PASS  admin token issued"; PASS=$((PASS+1)); } \
                     || { echo "  FAIL  no admin token"; FAIL=$((FAIL+1)); }
 
@@ -43,7 +70,7 @@ let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{
 echo "=== 4. patient registers ==="
 STAMP=$(date +%s)
 PAT_TOK=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
-  -d "{\"email\":\"e2e.patient.$STAMP@example.com\",\"password\":\"Passw0rd!23\",\"fullName\":\"E2E Patient\"}" \
+  -d "{\"email\":\"$(test_address e2e.patient.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"E2E Patient\"}" \
   | jsonf accessToken)
 [ -n "$PAT_TOK" ] && { echo "  PASS  patient registered"; PASS=$((PASS+1)); } \
                   || { echo "  FAIL  registration failed"; FAIL=$((FAIL+1)); }
@@ -69,7 +96,7 @@ check "held slot no longer bookable" "$STILL_FREE" "false"
 
 echo "=== 7. a second patient cannot take the held slot ==="
 PAT2_TOK=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
-  -d "{\"email\":\"e2e.rival.$STAMP@example.com\",\"password\":\"Passw0rd!23\",\"fullName\":\"Rival Patient\"}" \
+  -d "{\"email\":\"$(test_address e2e.rival.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"Rival Patient\"}" \
   | jsonf accessToken)
 RIVAL_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/api/v1/appointments/hold" \
   -H "Authorization: Bearer $PAT2_TOK" -H "Content-Type: application/json" \

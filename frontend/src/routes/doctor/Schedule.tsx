@@ -1,10 +1,21 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { CalendarOff, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { api, errorMessage } from "../../lib/api";
 import { addDays, isoDate, timeOnly } from "../../lib/format";
-import { Alert, Button, Card, EmptyState, Spinner, StatusBadge, UrgencyBadge } from "../../components/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Input,
+  Modal,
+  Spinner,
+  StatusBadge,
+  UrgencyBadge,
+} from "../../components/ui";
 
 interface ScheduleEntry {
   appointmentId: string;
@@ -18,12 +29,29 @@ interface ScheduleEntry {
   summaryIsFallback: boolean;
 }
 
+interface LeaveEntry {
+  id: string;
+  date: string;
+  reason: string | null;
+}
+
+interface LeaveResult {
+  date: string;
+  cancelledAppointments: number;
+  notifiedPatients: string[];
+}
+
 /** Highest urgency first, so a HIGH patient is never buried below routine visits. */
 const URGENCY_RANK: Record<string, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
 
 export function DoctorSchedule() {
+  const queryClient = useQueryClient();
   const [date, setDate] = useState(() => new Date());
   const day = isoDate(date);
+
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [leaveReason, setLeaveReason] = useState("");
+  const [leaveResult, setLeaveResult] = useState<LeaveResult | null>(null);
 
   const schedule = useQuery({
     queryKey: ["doctor-schedule", day],
@@ -31,8 +59,49 @@ export function DoctorSchedule() {
       (await api.get<ScheduleEntry[]>("/doctor-portal/schedule", { params: { date: day } })).data,
   });
 
+  // Leave for a wide window in one call, so paging through days does not refetch.
+  const leave = useQuery({
+    queryKey: ["doctor-leave"],
+    queryFn: async () =>
+      (
+        await api.get<LeaveEntry[]>("/doctor-portal/leave", {
+          params: { from: isoDate(addDays(new Date(), -30)), to: isoDate(addDays(new Date(), 180)) },
+        })
+      ).data,
+  });
+
+  // Only fetched while the dialog is open: it exists to put a number in the
+  // confirmation, not to decorate the page.
+  const impact = useQuery({
+    queryKey: ["leave-impact", day],
+    enabled: leaveOpen,
+    queryFn: async () =>
+      (await api.get<{ appointmentsToCancel: number }>("/doctor-portal/leave/impact", {
+        params: { date: day },
+      })).data,
+  });
+
+  const markLeave = useMutation({
+    mutationFn: async () =>
+      (
+        await api.post<LeaveResult>("/doctor-portal/leave", {
+          date: day,
+          reason: leaveReason.trim() || null,
+        })
+      ).data,
+    onSuccess: (data) => {
+      setLeaveOpen(false);
+      setLeaveReason("");
+      setLeaveResult(data);
+      queryClient.invalidateQueries({ queryKey: ["doctor-schedule"] });
+      queryClient.invalidateQueries({ queryKey: ["doctor-leave"] });
+    },
+  });
+
   const entries = schedule.data ?? [];
   const highCount = entries.filter((e) => e.urgencyLevel === "HIGH").length;
+  const onLeave = leave.data?.find((l) => l.date === day);
+  const isPast = day < isoDate(new Date());
 
   return (
     <div className="space-y-5">
@@ -64,8 +133,45 @@ export function DoctorSchedule() {
           <Button variant="ghost" onClick={() => setDate(new Date())}>
             Today
           </Button>
+          {!onLeave && !isPast && (
+            <Button
+              variant="secondary"
+              icon={<CalendarOff className="h-4 w-4" />}
+              onClick={() => {
+                setLeaveResult(null);
+                setLeaveOpen(true);
+              }}
+            >
+              Mark on leave
+            </Button>
+          )}
         </div>
       </div>
+
+      {onLeave && (
+        <Alert tone="warning" title="You are on leave this day">
+          {onLeave.reason
+            ? `Recorded reason: ${onLeave.reason}.`
+            : "No reason was recorded."}{" "}
+          Patients cannot book this date, and anyone who already had an appointment was
+          cancelled and emailed.
+        </Alert>
+      )}
+
+      {leaveResult && (
+        <Alert
+          tone={leaveResult.cancelledAppointments > 0 ? "warning" : "success"}
+          title={`Leave recorded for ${leaveResult.date}`}
+        >
+          {leaveResult.cancelledAppointments === 0
+            ? "Nothing was booked that day, so no patients needed telling."
+            : `${leaveResult.cancelledAppointments} appointment${
+                leaveResult.cancelledAppointments === 1 ? " was" : "s were"
+              } cancelled. ${
+                leaveResult.cancelledAppointments === 1 ? "That patient has" : "Those patients have"
+              } been emailed: ${leaveResult.notifiedPatients.join(", ")}`}
+        </Alert>
+      )}
 
       {schedule.isError && <Alert tone="error">{errorMessage(schedule.error)}</Alert>}
 
@@ -118,6 +224,61 @@ export function DoctorSchedule() {
             ))}
         </div>
       )}
+
+      <Modal
+        open={leaveOpen}
+        title={`Mark yourself on leave for ${day}`}
+        onClose={() => setLeaveOpen(false)}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setLeaveOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={markLeave.isPending}
+              onClick={() => markLeave.mutate()}
+            >
+              {impact.data?.appointmentsToCancel
+                ? `Cancel ${impact.data.appointmentsToCancel} and notify`
+                : "Confirm leave"}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          {/* The count is fetched fresh rather than derived from the schedule on
+              screen: someone may have booked in the seconds since it loaded, and
+              this is the number the doctor is agreeing to. */}
+          {impact.isLoading ? (
+            <Spinner label="Checking what this affects" />
+          ) : impact.data?.appointmentsToCancel ? (
+            <Alert tone="warning" title="This cancels booked appointments">
+              {impact.data.appointmentsToCancel} patient
+              {impact.data.appointmentsToCancel === 1 ? "" : "s"} already booked this day.
+              Confirming cancels {impact.data.appointmentsToCancel === 1 ? "that appointment" : "those appointments"} and
+              emails {impact.data.appointmentsToCancel === 1 ? "them" : "each of them"} straight
+              away. This cannot be undone by removing the leave afterwards.
+            </Alert>
+          ) : (
+            <Alert tone="info">
+              Nothing is booked this day, so no patients will be affected. The date will
+              simply stop appearing as bookable.
+            </Alert>
+          )}
+
+          <Field label="Reason" hint="Optional — included in the email to patients">
+            <Input
+              value={leaveReason}
+              onChange={(e) => setLeaveReason(e.target.value)}
+              placeholder="Attending a conference"
+              maxLength={255}
+            />
+          </Field>
+
+          {markLeave.isError && <Alert tone="error">{errorMessage(markLeave.error)}</Alert>}
+        </div>
+      </Modal>
     </div>
   );
 }

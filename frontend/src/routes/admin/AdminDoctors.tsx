@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarX2, Plus } from "lucide-react";
+import { CalendarX2, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import { api, errorMessage } from "../../lib/api";
 import { dateOnly, isoDate } from "../../lib/format";
 import { Alert, Button, Card, Field, Input, Modal, Select, Spinner } from "../../components/ui";
@@ -34,11 +34,30 @@ export function AdminDoctors() {
   const queryClient = useQueryClient();
   const [creating, setCreating] = useState(false);
   const [leaveFor, setLeaveFor] = useState<DoctorSummary | null>(null);
+  const [editing, setEditing] = useState<DoctorSummary | null>(null);
+  const [deleting, setDeleting] = useState<DoctorSummary | null>(null);
 
+  // The admin endpoint, not the public one: /doctors hides deactivated profiles,
+  // which would make deactivating a doctor a one-way door.
   const doctors = useQuery({
     queryKey: ["admin-doctors"],
-    queryFn: async () =>
-      (await api.get<{ content: DoctorSummary[] }>("/doctors", { params: { size: 100 } })).data,
+    queryFn: async () => (await api.get<DoctorSummary[]>("/admin/doctors")).data,
+  });
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin-doctors"] });
+
+  const toggleActive = useMutation({
+    mutationFn: async (doctor: DoctorSummary) =>
+      api.patch(`/admin/doctors/${doctor.id}`, { active: !doctor.active }),
+    onSuccess: refresh,
+  });
+
+  const remove = useMutation({
+    mutationFn: async (doctor: DoctorSummary) => api.delete(`/admin/doctors/${doctor.id}`),
+    onSuccess: () => {
+      setDeleting(null);
+      refresh();
+    },
   });
 
   return (
@@ -57,23 +76,60 @@ export function AdminDoctors() {
         <Spinner />
       ) : (
         <Card className="divide-y divide-ink-200">
-          {(doctors.data?.content ?? []).map((doctor) => (
+          {(doctors.data ?? []).map((doctor) => (
             <div key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
               <div>
-                <p className="font-medium text-ink-900">{doctor.fullName}</p>
+                <p className="flex items-center gap-2 font-medium text-ink-900">
+                  {doctor.fullName}
+                  {!doctor.active && (
+                    <span className="rounded-full border border-ink-300 bg-ink-100 px-2 py-0.5 text-xs font-normal text-ink-600">
+                      Deactivated
+                    </span>
+                  )}
+                </p>
                 <p className="text-sm text-brand-600">{doctor.specialisation}</p>
                 <p className="mt-0.5 text-xs text-ink-500">
                   {doctor.slotDurationMin} minute slots
                   {doctor.qualification ? ` · ${doctor.qualification}` : ""}
+                  {` · Rs ${doctor.consultationFee}`}
                 </p>
               </div>
-              <Button
-                variant="secondary"
-                icon={<CalendarX2 className="h-4 w-4" />}
-                onClick={() => setLeaveFor(doctor)}
-              >
-                Mark leave
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  icon={<Pencil className="h-4 w-4" />}
+                  onClick={() => setEditing(doctor)}
+                >
+                  Edit
+                </Button>
+                {doctor.active && (
+                  <Button
+                    variant="secondary"
+                    icon={<CalendarX2 className="h-4 w-4" />}
+                    onClick={() => setLeaveFor(doctor)}
+                  >
+                    Mark leave
+                  </Button>
+                )}
+                <Button
+                  variant="secondary"
+                  icon={<Power className="h-4 w-4" />}
+                  loading={toggleActive.isPending && toggleActive.variables?.id === doctor.id}
+                  onClick={() => toggleActive.mutate(doctor)}
+                >
+                  {doctor.active ? "Deactivate" : "Reactivate"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  icon={<Trash2 className="h-4 w-4" />}
+                  onClick={() => {
+                    remove.reset();
+                    setDeleting(doctor);
+                  }}
+                >
+                  Delete
+                </Button>
+              </div>
             </div>
           ))}
         </Card>
@@ -89,7 +145,133 @@ export function AdminDoctors() {
       />
 
       {leaveFor && <LeaveModal doctor={leaveFor} onClose={() => setLeaveFor(null)} />}
+
+      {editing && (
+        <EditDoctorModal
+          doctor={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            refresh();
+          }}
+        />
+      )}
+
+      <Modal
+        open={deleting !== null}
+        title={`Delete ${deleting?.fullName ?? ""}?`}
+        onClose={() => setDeleting(null)}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleting(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={remove.isPending}
+              onClick={() => deleting && remove.mutate(deleting)}
+            >
+              Delete permanently
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-ink-600">
+            This removes the account and profile entirely. It only works for a doctor who
+            has never been booked — anyone with appointment history is refused, because
+            those are clinical records.
+          </p>
+          <Alert tone="info">
+            To take a practising doctor off the system, use <strong>Deactivate</strong>. They
+            stop appearing to patients and cannot be booked, while their history stays intact.
+          </Alert>
+          {remove.isError && <Alert tone="error">{errorMessage(remove.error)}</Alert>}
+        </div>
+      </Modal>
+
+      {toggleActive.isError && <Alert tone="error">{errorMessage(toggleActive.error)}</Alert>}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- edit
+
+/**
+ * Partial update: every field is optional server-side, so this sends only the
+ * profile fields the form owns and leaves working hours and active state alone.
+ */
+function EditDoctorModal({
+  doctor,
+  onClose,
+  onSaved,
+}: {
+  doctor: DoctorSummary;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [specialisation, setSpecialisation] = useState(doctor.specialisation);
+  const [qualification, setQualification] = useState(doctor.qualification ?? "");
+  const [fee, setFee] = useState(String(doctor.consultationFee));
+  const [slot, setSlot] = useState(String(doctor.slotDurationMin));
+
+  const save = useMutation({
+    mutationFn: async () =>
+      api.patch(`/admin/doctors/${doctor.id}`, {
+        specialisation: specialisation.trim(),
+        qualification: qualification.trim() || null,
+        consultationFee: Number(fee),
+        slotDurationMin: Number(slot),
+      }),
+    onSuccess: onSaved,
+  });
+
+  return (
+    <Modal
+      open
+      title={`Edit ${doctor.fullName}`}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button loading={save.isPending} onClick={() => save.mutate()}>
+            Save changes
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Field label="Specialisation" required>
+          <Input value={specialisation} onChange={(e) => setSpecialisation(e.target.value)} />
+        </Field>
+        <Field label="Qualification">
+          <Input value={qualification} onChange={(e) => setQualification(e.target.value)} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Consultation fee">
+            <Input type="number" min={0} value={fee} onChange={(e) => setFee(e.target.value)} />
+          </Field>
+          <Field label="Slot duration (minutes)">
+            <Input
+              type="number"
+              min={5}
+              max={240}
+              value={slot}
+              onChange={(e) => setSlot(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <Alert tone="info">
+          Changing slot length affects future bookings only. Appointments already booked
+          keep the duration they were made with.
+        </Alert>
+
+        {save.isError && <Alert tone="error">{errorMessage(save.error)}</Alert>}
+      </div>
+    </Modal>
   );
 }
 

@@ -35,53 +35,63 @@ import java.util.List;
 @ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 public class DevDataSeeder implements ApplicationRunner {
 
-    private static final String ADMIN_EMAIL = "admin@clinic.local";
-    private static final String DEMO_PASSWORD = "Passw0rd!23";
+    public static final String DEMO_PASSWORD = "Passw0rd!23";
+
+    /** Local parts, turned into real addresses by {@link AppProperties.Seed#address}. */
+    public static final String ADMIN_LOCAL_PART = "admin";
+    public static final String LEAD_DOCTOR_LOCAL_PART = "dr.mehta";
 
     private final UserRepository userRepository;
     private final DoctorProfileRepository doctorRepository;
     private final DoctorWorkingHoursRepository workingHoursRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AppProperties appProperties;
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (userRepository.existsByEmailIgnoreCase(ADMIN_EMAIL)) {
+        String adminEmail = address(ADMIN_LOCAL_PART);
+
+        if (userRepository.existsByEmailIgnoreCase(adminEmail)) {
             log.info("Seed data already present, skipping");
             return;
         }
 
-        userRepository.save(User.create(ADMIN_EMAIL, passwordEncoder.encode(DEMO_PASSWORD),
+        userRepository.save(User.create(adminEmail, passwordEncoder.encode(DEMO_PASSWORD),
                 "Clinic Administrator", null, Role.ADMIN));
 
-        seedDoctor("dr.mehta@clinic.local", "Dr Anita Mehta", "Cardiology",
+        seedDoctor(LEAD_DOCTOR_LOCAL_PART, "Dr Anita Mehta", "Cardiology",
                 "MD, DM Cardiology", new BigDecimal("800.00"), 30, 5,
                 List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
                         DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
                 LocalTime.of(9, 0), LocalTime.of(13, 0));
 
-        seedDoctor("dr.rao@clinic.local", "Dr Vikram Rao", "Dermatology",
+        seedDoctor("dr.rao", "Dr Vikram Rao", "Dermatology",
                 "MBBS, MD Dermatology", new BigDecimal("600.00"), 20, 0,
                 List.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
                 LocalTime.of(14, 0), LocalTime.of(18, 0));
 
-        seedDoctor("dr.iyer@clinic.local", "Dr Priya Iyer", "General Medicine",
+        seedDoctor("dr.iyer", "Dr Priya Iyer", "General Medicine",
                 "MBBS, MD", new BigDecimal("450.00"), 15, 0,
                 List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
                         DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY),
                 LocalTime.of(10, 0), LocalTime.of(16, 0));
 
-        log.info("Seeded 1 admin and 3 doctors. Demo password for every seeded account: {}",
-                DEMO_PASSWORD);
+        log.info("Seeded 1 admin and 3 doctors as {}. Demo password for every seeded account: {}",
+                adminEmail, DEMO_PASSWORD);
     }
 
-    private void seedDoctor(String email, String name, String specialisation,
+    private String address(String localPart) {
+        return appProperties.seed().address(localPart);
+    }
+
+    private void seedDoctor(String localPart, String name, String specialisation,
                             String qualification, BigDecimal fee,
                             int slotMinutes, int bufferMinutes,
                             List<DayOfWeek> days, LocalTime from, LocalTime to) {
 
         User user = userRepository.save(User.create(
-                email, passwordEncoder.encode(DEMO_PASSWORD), name, null, Role.DOCTOR));
+                address(localPart), passwordEncoder.encode(DEMO_PASSWORD), name, null, Role.DOCTOR));
 
         DoctorProfile doctor = doctorRepository.save(DoctorProfile.create(
                 user, specialisation, qualification,

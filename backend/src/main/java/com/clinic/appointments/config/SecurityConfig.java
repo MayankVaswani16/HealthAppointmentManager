@@ -63,6 +63,10 @@ public class SecurityConfig {
                         // The Google OAuth callback arrives from Google, carrying
                         // a signed state parameter instead of a bearer token.
                         .requestMatchers("/api/v1/calendar/oauth/callback").permitAll()
+                        // Demo credentials for the sign-in page. The controller only
+                        // exists when seeding is on, so this 404s in production rather
+                        // than exposing anything.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/demo-accounts").permitAll()
                         // Docs and probes
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                             .permitAll()

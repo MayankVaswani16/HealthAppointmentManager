@@ -133,4 +133,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
                                com.clinic.appointments.appointment.AppointmentStatus.CONFIRMED)
             """)
     long countLiveAt(@Param("doctorId") UUID doctorId, @Param("startsAt") Instant startsAt);
+
+    /** Any appointment ever booked with this doctor, whatever its status. */
+    long countByDoctorId(UUID doctorId);
 }

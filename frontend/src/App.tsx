@@ -11,6 +11,7 @@ import { DoctorSchedule } from "./routes/doctor/Schedule";
 import { DoctorAppointmentDetail } from "./routes/doctor/AppointmentDetail";
 import { AdminDoctors } from "./routes/admin/AdminDoctors";
 import { AdminOperations } from "./routes/admin/AdminOperations";
+import { CalendarSettings } from "./routes/CalendarSettings";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -76,6 +77,16 @@ export default function App() {
                 element={
                   <RequireRole roles={["PATIENT"]}>
                     <VisitSummary />
+                  </RequireRole>
+                }
+              />
+
+              {/* Calendar - patients and doctors both link their own */}
+              <Route
+                path="/calendar"
+                element={
+                  <RequireRole roles={["PATIENT", "DOCTOR"]}>
+                    <CalendarSettings />
                   </RequireRole>
                 }
               />

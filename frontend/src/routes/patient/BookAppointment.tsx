@@ -334,7 +334,13 @@ export function BookAppointment() {
                           ? "border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-400 hover:bg-brand-100"
                           : "cursor-not-allowed border-ink-200 bg-ink-100 text-ink-400 line-through",
                       )}
-                      title={slot.available ? "Reserve this slot" : "Already booked"}
+                      title={
+                        slot.available
+                          ? "Reserve this slot"
+                          : new Date(slot.startsAt) <= new Date()
+                            ? "This time has passed"
+                            : "Already booked"
+                      }
                     >
                       {timeOnly(slot.startsAt)}
                     </button>

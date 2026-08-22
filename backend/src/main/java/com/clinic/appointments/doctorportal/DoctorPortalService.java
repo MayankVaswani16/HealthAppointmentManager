@@ -6,6 +6,12 @@ import com.clinic.appointments.availability.AvailabilityService;
 import com.clinic.appointments.common.exception.AppException;
 import com.clinic.appointments.common.exception.ErrorCode;
 import com.clinic.appointments.common.exception.NotFoundException;
+import com.clinic.appointments.doctor.DoctorProfileRepository;
+import com.clinic.appointments.doctor.DoctorService;
+import com.clinic.appointments.doctor.dto.DoctorDtos.CreateLeaveRequest;
+import com.clinic.appointments.doctor.dto.DoctorDtos.LeaveCreatedResponse;
+import com.clinic.appointments.doctorportal.dto.DoctorPortalDtos.LeaveEntry;
+import com.clinic.appointments.doctorportal.dto.DoctorPortalDtos.LeaveImpact;
 import com.clinic.appointments.doctorportal.dto.DoctorPortalDtos.PreVisitBriefing;
 import com.clinic.appointments.doctorportal.dto.DoctorPortalDtos.ScheduleEntry;
 import com.clinic.appointments.llm.PreVisitSummary;
@@ -43,6 +49,8 @@ public class DoctorPortalService {
     private final PreVisitSummaryRepository summaryRepository;
     private final PreVisitSummaryGenerator summaryGenerator;
     private final AvailabilityService availabilityService;
+    private final DoctorProfileRepository doctorRepository;
+    private final DoctorService doctorService;
 
     /**
      * The doctor's day.
@@ -107,6 +115,53 @@ public class DoctorPortalService {
         loadOwned(doctorUserId, appointmentId);
         summaryGenerator.regenerate(appointmentId);
         return preVisitBriefing(doctorUserId, appointmentId);
+    }
+
+    // -----------------------------------------------------------------
+    // Leave, self-service
+    // -----------------------------------------------------------------
+
+    /**
+     * How many live appointments marking this date as leave would cancel.
+     *
+     * <p>Read-only. The UI calls this first so the doctor sees the cost before
+     * committing — cancelling a day of bookings is not something to discover
+     * afterwards.
+     */
+    @Transactional(readOnly = true)
+    public LeaveImpact previewOwnLeave(UUID doctorUserId, LocalDate date) {
+        UUID doctorId = ownDoctorId(doctorUserId);
+        return new LeaveImpact(date, doctorService.previewLeaveImpact(doctorId, date));
+    }
+
+    /**
+     * Marks the signed-in doctor as on leave, cancelling that day's appointments
+     * and notifying every affected patient.
+     *
+     * <p>The doctor is resolved from the authenticated principal rather than taken
+     * as a parameter, so this route cannot be used to book leave for a colleague.
+     * The cascade itself is {@code DoctorService.markLeave} — the same code the
+     * admin route runs, so the two can never drift apart in behaviour.
+     */
+    @Transactional
+    public LeaveCreatedResponse markOwnLeave(UUID doctorUserId, CreateLeaveRequest request) {
+        return doctorService.markLeave(ownDoctorId(doctorUserId), request);
+    }
+
+    /** Leave already recorded, so the portal can show what is booked off. */
+    @Transactional(readOnly = true)
+    public List<LeaveEntry> listOwnLeave(UUID doctorUserId, LocalDate from, LocalDate to) {
+        return doctorService.listLeave(ownDoctorId(doctorUserId), from, to).stream()
+                .map(leave -> new LeaveEntry(
+                        leave.getId(), leave.getLeaveDate(), leave.getReason()))
+                .toList();
+    }
+
+    private UUID ownDoctorId(UUID doctorUserId) {
+        return doctorRepository.findByUserId(doctorUserId)
+                .orElseThrow(() -> new AppException(ErrorCode.FORBIDDEN,
+                        "Your account is not linked to a doctor profile"))
+                .getId();
     }
 
     private Appointment loadOwned(UUID doctorUserId, UUID appointmentId) {

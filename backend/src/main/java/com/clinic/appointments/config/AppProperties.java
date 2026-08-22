@@ -27,7 +27,8 @@ public record AppProperties(
         Llm llm,
         Google google,
         Notifications notifications,
-        Scheduling scheduling
+        Scheduling scheduling,
+        Seed seed
 ) {
 
     public record Security(
@@ -42,6 +43,36 @@ public record AppProperties(
             int maxAdvanceDays,
             Duration minNotice
     ) {}
+
+    /**
+     * Demo data settings.
+     *
+     * <p>{@code emailBase} exists because the seeded accounts otherwise use
+     * {@code @clinic.local}, which no mail provider will deliver to. Set it to an
+     * address you control and the seeder derives plus-addressed variants
+     * ({@code you+dr.mehta@gmail.com}), so notifications to seeded doctors actually
+     * arrive. Left blank, the original {@code @clinic.local} addresses are used.
+     */
+    public record Seed(
+            boolean enabled,
+            String emailBase
+    ) {
+        /** The address a seeded account with this local part should use. */
+        public String address(String localPart) {
+            if (emailBase == null || emailBase.isBlank()) {
+                return localPart + "@clinic.local";
+            }
+            int at = emailBase.indexOf('@');
+            if (at < 1 || at == emailBase.length() - 1) {
+                throw new IllegalStateException(
+                        "app.seed.email-base must be a full email address, but was: " + emailBase);
+            }
+            // Plus-addressing keeps every seeded account in one real inbox while
+            // remaining a distinct address as far as the login and the mail relay
+            // are concerned.
+            return emailBase.substring(0, at) + "+" + localPart + emailBase.substring(at);
+        }
+    }
 
     public record Llm(
             boolean enabled,

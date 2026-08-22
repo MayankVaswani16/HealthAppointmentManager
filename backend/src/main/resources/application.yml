@@ -84,6 +84,10 @@ app:
     # Creates a demo admin and three doctors on boot. Never enable in
     # production: the seeded accounts share a published password.
     enabled: ${CLINIC_SEED_ENABLED:false}
+    # Blank leaves the seeded accounts on @clinic.local, which is fine for a
+    # local mail catcher but undeliverable through a real relay. Set it to an
+    # address you own to have the seeder plus-address every demo account off it.
+    email-base: ${CLINIC_SEED_EMAIL_BASE:}
 
   security:
     # HS256 signing key. Must be at least 32 bytes. Generate with:

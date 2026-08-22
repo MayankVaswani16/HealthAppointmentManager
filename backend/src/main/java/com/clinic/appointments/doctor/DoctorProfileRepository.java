@@ -52,6 +52,16 @@ public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, UU
             + "WHERE d.active = true ORDER BY d.specialisation")
     List<String> findDistinctSpecialisations();
 
+    /**
+     * Every doctor, including deactivated ones.
+     *
+     * The public search deliberately hides {@code active = false}; the admin console
+     * must still see them, or a doctor could be deactivated and then never found
+     * again to reactivate.
+     */
+    @Query("SELECT d FROM DoctorProfile d JOIN FETCH d.user u ORDER BY u.fullName")
+    List<DoctorProfile> findAllWithUser();
+
     /** Eagerly joins the user so a detail view cannot trip lazy loading. */
     @Query("SELECT d FROM DoctorProfile d JOIN FETCH d.user WHERE d.id = :id")
     Optional<DoctorProfile> findByIdWithUser(@Param("id") UUID id);

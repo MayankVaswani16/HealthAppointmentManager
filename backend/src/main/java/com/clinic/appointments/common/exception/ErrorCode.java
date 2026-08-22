@@ -35,6 +35,8 @@ public enum ErrorCode {
     PATIENT_DOUBLE_BOOKED(HttpStatus.CONFLICT, "You already have an appointment at that time"),
     HOLD_EXPIRED(HttpStatus.CONFLICT, "Your reservation expired, please pick the slot again"),
     INVALID_STATE_TRANSITION(HttpStatus.CONFLICT, "That action is not valid for the current status"),
+    DOCTOR_HAS_HISTORY(HttpStatus.CONFLICT,
+            "That doctor has appointment history and cannot be deleted"),
     CONCURRENT_MODIFICATION(HttpStatus.CONFLICT, "Someone else changed this record, please retry"),
     CALENDAR_NOT_CONNECTED(HttpStatus.CONFLICT, "No Google Calendar is connected for this account"),
 

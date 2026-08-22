@@ -1,4 +1,4 @@
-import { CalendarDays, LogOut, Stethoscope, Users } from "lucide-react";
+import { CalendarCheck, CalendarDays, LogOut, Stethoscope, Users } from "lucide-react";
 import clsx from "clsx";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
@@ -15,8 +15,12 @@ const NAV: Record<Role, NavItem[]> = {
   PATIENT: [
     { to: "/doctors", label: "Find a doctor", icon: Stethoscope },
     { to: "/appointments", label: "My appointments", icon: CalendarDays },
+    { to: "/calendar", label: "Calendar sync", icon: CalendarCheck },
   ],
-  DOCTOR: [{ to: "/doctor/schedule", label: "My schedule", icon: CalendarDays }],
+  DOCTOR: [
+    { to: "/doctor/schedule", label: "My schedule", icon: CalendarDays },
+    { to: "/calendar", label: "Calendar sync", icon: CalendarCheck },
+  ],
   ADMIN: [
     { to: "/admin/doctors", label: "Doctors", icon: Users },
     { to: "/admin/operations", label: "Operations", icon: CalendarDays },

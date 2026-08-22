@@ -259,6 +259,54 @@ public class DoctorService {
         return leaveRepository.findByDoctorIdAndLeaveDateBetweenOrderByLeaveDate(doctorId, from, to);
     }
 
+    /**
+     * Permanently removes a doctor, but only one with no history.
+     *
+     * <p>Deletion is deliberately narrow. Appointments, consultations and
+     * prescriptions are clinical records, and {@code appointments.doctor_id} is
+     * {@code ON DELETE RESTRICT} precisely so nobody can erase the practitioner
+     * attached to them. A doctor who has ever been booked is therefore
+     * <em>deactivated</em>, not deleted — {@code active = false} removes them from
+     * the directory and stops new bookings while leaving the record intact.
+     *
+     * <p>What remains genuinely deletable is the case this exists for: a profile
+     * created by mistake, never booked. Removing the user cascades to the profile,
+     * working hours and leave.
+     */
+    /** Every doctor including deactivated, for the admin console. */
+    @Transactional(readOnly = true)
+    public List<DoctorSummary> listAll() {
+        return doctorRepository.findAllWithUser().stream().map(DoctorSummary::from).toList();
+    }
+
+    @Transactional
+    public void deleteDoctor(UUID doctorId) {
+        DoctorProfile doctor = doctorRepository.findByIdWithUser(doctorId)
+                .orElseThrow(() -> new NotFoundException("Doctor", doctorId));
+
+        long history = appointmentRepository.countByDoctorId(doctorId);
+        if (history > 0) {
+            throw new AppException(ErrorCode.DOCTOR_HAS_HISTORY,
+                    "%s has %d appointment%s on record and cannot be deleted. Deactivate "
+                            .formatted(doctor.getUser().getFullName(), history, history == 1 ? "" : "s")
+                            + "them instead — they will stop appearing to patients, and the "
+                            + "clinical history stays intact.");
+        }
+
+        User user = doctor.getUser();
+
+        // Order matters. The database would cascade from users down to the profile,
+        // but Hibernate does not know that: deleting the user first leaves a managed
+        // DoctorProfile pointing at a transient User, and the flush fails. Removing
+        // the profile through JPA first keeps the persistence context honest.
+        // Working hours and leave rows cascade from doctor_profiles in the schema.
+        doctorRepository.delete(doctor);
+        doctorRepository.flush();
+        userRepository.delete(user);
+
+        log.info("Deleted doctor {} ({}) - no appointment history", doctorId, user.getEmail());
+    }
+
     @Transactional
     public void removeLeave(UUID doctorId, LocalDate date) {
         DoctorLeave leave = leaveRepository.findByDoctorIdAndLeaveDate(doctorId, date)

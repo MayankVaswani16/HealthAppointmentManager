@@ -1,15 +1,32 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Stethoscope } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Field, Input } from "../components/ui";
 import { homeFor, useAuth } from "../lib/auth";
-import { errorMessage } from "../lib/api";
+import { api, errorMessage } from "../lib/api";
 
-const DEMO_ACCOUNTS = [
-  { label: "Admin", email: "admin@clinic.local" },
-  { label: "Doctor", email: "dr.mehta@clinic.local" },
-];
-const DEMO_PASSWORD = "Passw0rd!23";
+interface DemoAccounts {
+  accounts: { label: string; email: string }[];
+  password: string;
+}
+
+/**
+ * Seeded logins come from the server rather than a constant here.
+ *
+ * The seeded addresses depend on the backend's `app.seed.email-base` — pointing demo
+ * mail at a real inbox rewrites every one of them — so a hard-coded list would quietly
+ * start offering credentials that no longer exist. The endpoint is absent when seeding
+ * is off, which is what hides this panel in a real deployment.
+ */
+function useDemoAccounts() {
+  return useQuery({
+    queryKey: ["demo-accounts"],
+    queryFn: async () => (await api.get<DemoAccounts>("/demo-accounts")).data,
+    retry: false,
+    staleTime: Infinity,
+  });
+}
 
 /**
  * Combined sign-in and registration.
@@ -26,6 +43,8 @@ export function AuthPage() {
   const { login, register, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation() as { state?: { from?: string } };
+
+  const demo = useDemoAccounts();
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -56,10 +75,10 @@ export function AuthPage() {
     }
   }
 
-  function useDemo(demoEmail: string) {
+  function useDemo(demoEmail: string, demoPassword: string) {
     setMode("login");
     setEmail(demoEmail);
-    setPassword(DEMO_PASSWORD);
+    setPassword(demoPassword);
     setError(null);
   }
 
@@ -151,28 +170,33 @@ export function AuthPage() {
           </form>
         </Card>
 
-        {/* Present so a reviewer can get into every portal without seeding data by hand. */}
-        <Card className="mt-4 p-4">
-          <p className="text-xs font-medium text-ink-700">Demo accounts</p>
-          <p className="mt-0.5 text-xs text-ink-500">
-            Password for all seeded accounts: <code className="font-mono">{DEMO_PASSWORD}</code>
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                onClick={() => useDemo(account.email)}
-                className="rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
-              >
-                {account.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-ink-500">
-            For the patient view, create an account above — patient registration is open.
-          </p>
-        </Card>
+        {/* Present so a reviewer can get into every portal without seeding data by hand.
+            Hidden entirely when the server is not serving seeded accounts. */}
+        {demo.data && (
+          <Card className="mt-4 p-4">
+            <p className="text-xs font-medium text-ink-700">Demo accounts</p>
+            <p className="mt-0.5 text-xs text-ink-500">
+              Password for all seeded accounts:{" "}
+              <code className="font-mono">{demo.data.password}</code>
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {demo.data.accounts.map((account) => (
+                <button
+                  key={account.email}
+                  type="button"
+                  onClick={() => useDemo(account.email, demo.data.password)}
+                  title={account.email}
+                  className="rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                >
+                  {account.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-ink-500">
+              For the patient view, create an account above — patient registration is open.
+            </p>
+          </Card>
+        )}
       </div>
     </div>
   );
