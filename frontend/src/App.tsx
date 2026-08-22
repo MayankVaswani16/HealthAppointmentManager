@@ -12,6 +12,7 @@ import { DoctorAppointmentDetail } from "./routes/doctor/AppointmentDetail";
 import { AdminDoctors } from "./routes/admin/AdminDoctors";
 import { AdminOperations } from "./routes/admin/AdminOperations";
 import { CalendarSettings } from "./routes/CalendarSettings";
+import { Landing } from "./routes/Landing";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,7 +34,20 @@ const queryClient = new QueryClient({
 /** Sends an already-signed-in user to the landing page for their role. */
 function RoleHome() {
   const { user } = useAuth();
-  return <Navigate to={user ? homeFor(user.role) : "/login"} replace />;
+  return <Navigate to={user ? homeFor(user.role) : "/"} replace />;
+}
+
+/**
+ * The public front door.
+ *
+ * A visitor with no session sees the marketing page; anyone already signed in is
+ * sent straight to their portal, because showing a signed-in clinician a "Doctor
+ * login" card would be nonsense.
+ */
+function Home() {
+  const { user } = useAuth();
+  if (user) return <Navigate to={homeFor(user.role)} replace />;
+  return <Landing />;
 }
 
 export default function App() {
@@ -42,10 +56,10 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <Routes>
+            <Route path="/" element={<Home />} />
             <Route path="/login" element={<AuthPage />} />
 
             <Route element={<Layout />}>
-              <Route path="/" element={<RoleHome />} />
 
               {/* Patient */}
               <Route
