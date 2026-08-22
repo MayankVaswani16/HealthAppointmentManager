@@ -85,7 +85,7 @@ export function VisitSummary() {
         </Card>
       )}
 
-      <Card>
+      <Card className="ai-panel">
         <CardHeader title="What happened at your visit" />
         <div className="px-5 py-4">
           <p className="whitespace-pre-line text-sm leading-relaxed text-ink-700">

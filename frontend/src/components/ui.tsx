@@ -20,10 +20,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
-  primary: "bg-brand-500 text-white hover:bg-brand-600 disabled:bg-brand-300",
-  secondary: "bg-white text-ink-800 border border-ink-300 hover:bg-ink-50 disabled:text-ink-400",
-  ghost: "text-ink-600 hover:bg-ink-100 disabled:text-ink-400",
-  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
+  primary:
+    "bg-brand-500 text-on-brand font-semibold hover:bg-brand-600 disabled:bg-brand-300 "
+    + "disabled:text-ink-100 shadow-[0_0_20px_rgba(20,184,166,0.15)]",
+  secondary:
+    "bg-ink-100 text-ink-800 border border-ink-200 hover:border-brand-500 hover:text-brand-600 "
+    + "disabled:text-ink-400 disabled:hover:border-ink-200",
+  ghost: "text-ink-600 hover:bg-ink-100 hover:text-brand-600 disabled:text-ink-400",
+  danger: "bg-red-500/90 text-white hover:bg-red-500 disabled:bg-red-900 disabled:text-ink-500",
 };
 
 export function Button({
@@ -68,19 +72,20 @@ export function Field({ label, hint, error, required, children }: FieldProps) {
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium text-ink-700">
         {label}
-        {required && <span className="ml-0.5 text-red-600">*</span>}
+        {required && <span className="ml-0.5 text-red-400">*</span>}
       </span>
       {children}
       {hint && !error && <span className="mt-1 block text-xs text-ink-500">{hint}</span>}
-      {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+      {error && <span className="mt-1 block text-xs text-red-400">{error}</span>}
     </label>
   );
 }
 
 const CONTROL =
-  "w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 " +
+  "w-full rounded-lg border border-ink-200 bg-ink-100 px-3 py-2 text-sm text-ink-900 " +
   "placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 " +
-  "disabled:bg-ink-100 disabled:text-ink-500";
+  "focus:shadow-[0_0_20px_rgba(20,184,166,0.15)] transition-shadow " +
+  "disabled:bg-ink-50 disabled:text-ink-500";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...rest} className={clsx(CONTROL, className)} />;
@@ -102,7 +107,7 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={clsx("rounded-xl border border-ink-200 bg-white", className)}>{children}</div>
+    <div className={clsx("rounded-xl border border-ink-200 bg-surface", className)}>{children}</div>
   );
 }
 
@@ -124,9 +129,9 @@ type AlertTone = "info" | "success" | "warning" | "error";
 
 const ALERT_STYLES: Record<AlertTone, { box: string; Icon: typeof Info }> = {
   info: { box: "bg-brand-50 text-brand-800 border-brand-200", Icon: Info },
-  success: { box: "bg-emerald-50 text-emerald-800 border-emerald-200", Icon: CheckCircle2 },
-  warning: { box: "bg-amber-50 text-amber-900 border-amber-200", Icon: TriangleAlert },
-  error: { box: "bg-red-50 text-red-800 border-red-200", Icon: AlertCircle },
+  success: { box: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25", Icon: CheckCircle2 },
+  warning: { box: "bg-amber-500/10 text-amber-200 border-amber-500/25", Icon: TriangleAlert },
+  error: { box: "bg-red-500/10 text-red-300 border-red-500/25", Icon: AlertCircle },
 };
 
 export function Alert({ tone = "info", title, children }: { tone?: AlertTone; title?: string; children?: ReactNode }) {
@@ -158,9 +163,9 @@ export function UrgencyBadge({ level }: { level: "LOW" | "MEDIUM" | "HIGH" | nul
     );
   }
   const styles = {
-    LOW: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    MEDIUM: "bg-amber-100 text-amber-900 border-amber-200",
-    HIGH: "bg-red-100 text-red-800 border-red-200",
+    LOW: "bg-emerald-500/12 text-emerald-300 border-emerald-500/25",
+    MEDIUM: "bg-amber-500/12 text-amber-200 border-amber-500/25",
+    HIGH: "bg-red-500/15 text-red-300 border-red-500/30",
   }[level];
   return (
     <span className={clsx("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold", styles)}>
@@ -171,11 +176,11 @@ export function UrgencyBadge({ level }: { level: "LOW" | "MEDIUM" | "HIGH" | nul
 
 export function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    HELD: "bg-amber-100 text-amber-900 border-amber-200",
+    HELD: "bg-amber-500/12 text-amber-200 border-amber-500/25",
     CONFIRMED: "bg-brand-100 text-brand-800 border-brand-200",
-    COMPLETED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    CANCELLED: "bg-ink-100 text-ink-600 border-ink-300",
-    NO_SHOW: "bg-red-100 text-red-800 border-red-200",
+    COMPLETED: "bg-emerald-500/12 text-emerald-300 border-emerald-500/25",
+    CANCELLED: "bg-ink-100 text-ink-500 border-ink-200",
+    NO_SHOW: "bg-red-500/12 text-red-300 border-red-500/25",
   };
   return (
     <span
@@ -224,8 +229,8 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="glass-panel w-full max-w-lg rounded-xl shadow-2xl shadow-black/50">
         <div className="flex items-center justify-between border-b border-ink-200 px-5 py-4">
           <h2 className="text-base font-semibold text-ink-900">{title}</h2>
           <button onClick={onClose} className="rounded p-1 text-ink-500 hover:bg-ink-100" aria-label="Close">

@@ -105,7 +105,7 @@ export function AuthPage() {
                 }}
                 className={
                   "flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors " +
-                  (mode === value ? "bg-white text-ink-900 shadow-sm" : "text-ink-600")
+                  (mode === value ? "bg-surface text-brand-600 shadow-sm" : "text-ink-500")
                 }
               >
                 {value === "login" ? "Sign in" : "Create account"}
@@ -186,7 +186,7 @@ export function AuthPage() {
                   type="button"
                   onClick={() => useDemo(account.email, demo.data.password)}
                   title={account.email}
-                  className="rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-50"
+                  className="rounded-lg border border-ink-200 bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 hover:border-brand-500 hover:text-brand-600"
                 >
                   {account.label}
                 </button>

@@ -169,7 +169,7 @@ export function DoctorAppointmentDetail() {
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ------------------------------------------------ pre-visit */}
         <div className="space-y-4">
-          <Card>
+          <Card className="ai-panel">
             <CardHeader
               title="AI pre-visit summary"
               subtitle={

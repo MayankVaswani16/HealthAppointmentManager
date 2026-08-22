@@ -385,7 +385,7 @@ function CreateDoctorModal({
                   "rounded-md px-2.5 py-1 text-xs font-medium " +
                   (days.includes(day)
                     ? "bg-brand-500 text-white"
-                    : "border border-ink-300 bg-white text-ink-600")
+                    : "border border-ink-200 bg-ink-100 text-ink-600")
                 }
               >
                 {day.slice(0, 3)}

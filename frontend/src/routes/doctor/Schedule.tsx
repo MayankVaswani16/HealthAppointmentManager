@@ -111,7 +111,7 @@ export function DoctorSchedule() {
           <p className="mt-1 text-sm text-ink-500">
             {entries.length} appointment{entries.length === 1 ? "" : "s"}
             {highCount > 0 && (
-              <span className="ml-1 font-medium text-red-700">
+              <span className="ml-1 font-medium text-red-300">
                 &middot; {highCount} flagged high urgency
               </span>
             )}
@@ -125,7 +125,7 @@ export function DoctorSchedule() {
             type="date"
             value={day}
             onChange={(e) => e.target.value && setDate(new Date(`${e.target.value}T00:00:00`))}
-            className="rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-ink-200 bg-ink-100 px-3 py-2 text-sm text-ink-900 [color-scheme:dark]"
           />
           <Button variant="secondary" onClick={() => setDate(addDays(date, 1))}>
             <ChevronRight className="h-4 w-4" />
@@ -206,7 +206,7 @@ export function DoctorSchedule() {
                     {/* A fallback summary is flagged so the doctor knows the
                         urgency was never actually assessed by anything. */}
                     {entry.summaryIsFallback && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/12 px-2 py-0.5 text-xs text-amber-200">
                         <Sparkles className="h-3 w-3" />
                         AI unavailable
                       </span>

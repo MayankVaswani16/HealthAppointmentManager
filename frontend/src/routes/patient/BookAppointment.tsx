@@ -308,7 +308,7 @@ export function BookAppointment() {
                 {dayLabel(`${day.date}T00:00:00Z`)}
               </h2>
               {day.doctorOnLeave && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/12 px-2.5 py-0.5 text-xs font-medium text-amber-200">
                   <CalendarX2 className="h-3 w-3" />
                   On leave
                 </span>

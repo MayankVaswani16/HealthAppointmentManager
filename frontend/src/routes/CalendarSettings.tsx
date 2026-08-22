@@ -80,7 +80,7 @@ export function CalendarSettings() {
           <CardHeader
             title="Connected"
             subtitle={data.googleAccountEmail ?? "Google account"}
-            action={<CalendarCheck className="h-5 w-5 text-emerald-600" />}
+            action={<CalendarCheck className="h-5 w-5 text-emerald-400" />}
           />
           <div className="space-y-3 p-5">
             <dl className="grid gap-3 sm:grid-cols-2 text-sm">

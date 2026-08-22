@@ -69,8 +69,8 @@ export function AdminOperations() {
                 className={
                   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium " +
                   (llm.data.reachable
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-amber-100 text-amber-900")
+                    ? "bg-emerald-500/12 text-emerald-300 border border-emerald-500/25"
+                    : "bg-amber-500/12 text-amber-200 border border-amber-500/25")
                 }
               >
                 <Activity className="h-3 w-3" />

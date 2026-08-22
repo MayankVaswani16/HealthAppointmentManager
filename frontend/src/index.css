@@ -1,34 +1,56 @@
 @import "tailwindcss";
 
-/*
-  Design tokens.
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap");
 
-  A clinical product should read as calm and legible rather than branded. Deep
-  teal as the single accent, generous neutrals, and no gradients — the colour
-  budget is spent on urgency badges, where colour actually carries meaning.
+/*
+  Design tokens — "Clinical Precision".
+
+  Dark minimalism with luminous teal accents. Depth comes from tonal layering and
+  1px borders rather than drop shadows, so surfaces are separated by contrast
+  between neighbouring steps of the ink scale.
+
+  The ink scale runs dark-to-light: ink-50 is the page background and ink-900 is
+  primary text. That is inverted from the usual convention, and deliberately so —
+  every class in the app is written semantically (`text-ink-500` for muted copy,
+  `border-ink-200` for hairlines), and inverting the scale keeps all of them
+  meaning the same thing.
 */
 @theme {
-  --color-brand-50: #eef7f5;
-  --color-brand-100: #d3ebe6;
-  --color-brand-200: #a8d7cd;
-  --color-brand-300: #71bcae;
-  --color-brand-400: #429b8b;
-  --color-brand-500: #0f6b5c;
-  --color-brand-600: #0d5c4f;
-  --color-brand-700: #0b4a40;
-  --color-brand-800: #093b33;
-  --color-brand-900: #072e28;
+  /* Teal accent. Tints run dark at the low end for backgrounds; the high end
+     runs light because on a dark canvas accent *text* has to be luminous. */
+  --color-brand-50: #0c2b27;
+  --color-brand-100: #0f3b35;
+  --color-brand-200: #14524a;
+  --color-brand-300: #1a7a6e;
+  --color-brand-400: #10a596;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #4fdbc8;
+  --color-brand-700: #71f8e4;
+  --color-brand-800: #9dfaec;
+  --color-brand-900: #c9fdf5;
 
-  --color-ink-50: #f7f8f9;
-  --color-ink-100: #eef0f2;
-  --color-ink-200: #e3e5e8;
-  --color-ink-300: #cbd0d6;
-  --color-ink-400: #9aa3ad;
-  --color-ink-500: #6b7280;
-  --color-ink-600: #4b5563;
-  --color-ink-700: #374151;
-  --color-ink-800: #1f2937;
-  --color-ink-900: #16181d;
+  /* Surface ladder, deepest first. */
+  --color-ink-50: #0e0e10;
+  --color-ink-100: #1c1b1d;
+  --color-ink-200: #2a2a2c;
+  --color-ink-300: #3c4947;
+  --color-ink-400: #5c6764;
+  --color-ink-500: #859490;
+  --color-ink-600: #a4b3af;
+  --color-ink-700: #bbcac6;
+  --color-ink-800: #d4d2d5;
+  --color-ink-900: #e5e1e4;
+
+  /* Card surface. Sits one step above the page without being a full ink step. */
+  --color-surface: #18181b;
+  --color-surface-high: #201f22;
+
+  /* Text that sits on a solid teal fill. Never white — teal is luminous enough
+     that white on it fails contrast. */
+  --color-on-brand: #00312b;
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
@@ -39,12 +61,89 @@ body,
 
 body {
   background-color: var(--color-ink-50);
-  color: var(--color-ink-800);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
 }
 
 /* Visible focus for keyboard users without the default browser ring on click. */
 :focus-visible {
   outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
+}
+
+/*
+  Ambient lighting. Two very diffused colour blobs break up the monochrome without
+  competing with content — 5% opacity, fixed, and behind everything.
+*/
+.ambient-blob {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(100px);
+  opacity: 0.05;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Translucent layer for overlays and modals. */
+.glass-panel {
+  background: rgba(24, 24, 27, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/*
+  The AI panel is the one place the design allows a gradient border, because the
+  generated summary genuinely is a different kind of content from the record it
+  sits beside and should read that way.
+*/
+.ai-panel {
+  background: linear-gradient(145deg, rgba(20, 184, 166, 0.06) 0%, rgba(24, 24, 27, 0.85) 100%);
+  position: relative;
+}
+
+.ai-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(45deg, rgba(20, 184, 166, 0.35), rgba(0, 162, 230, 0.12), transparent);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Focus and hover glow for primary interactive elements. */
+.glow:hover,
+.glow:focus-within {
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 20px rgba(20, 184, 166, 0.15);
+}
+
+/* Tabular figures for times, fees and identifiers. */
+.mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink-50);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-200);
+  border-radius: 9999px;
+  border: 2px solid var(--color-ink-50);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-300);
 }
