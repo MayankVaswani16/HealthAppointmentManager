@@ -83,8 +83,10 @@ export function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-ink-50 px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-full items-center justify-center px-4 py-10">
+      <div aria-hidden className="gradient-field" />
+      <div aria-hidden className="gradient-grid" />
+      <div className="relative z-10 w-full max-w-md">
         <div className="mb-6 flex flex-col items-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500">
             <Stethoscope className="h-6 w-6 text-white" />

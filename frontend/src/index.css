@@ -74,16 +74,53 @@ body {
 }
 
 /*
-  Ambient lighting. Two very diffused colour blobs break up the monochrome without
-  competing with content — 5% opacity, fixed, and behind everything.
+  Ambient background.
+
+  Two large radial washes bleeding in from opposite corners over a vertical base
+  gradient. Fixed rather than scrolling, so content moves across a stable field
+  instead of dragging the colour with it.
+
+  Applied on every screen — the public landing page, the sign-in page and the
+  signed-in app shell — so the product reads as one surface throughout. Defined
+  once here rather than inline per page, or the three would drift apart.
 */
-.ambient-blob {
+.gradient-field {
   position: fixed;
-  border-radius: 9999px;
-  filter: blur(100px);
-  opacity: 0.05;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
+  background:
+    radial-gradient(
+      120% 90% at 85% -10%,
+      rgba(20, 184, 166, 0.28) 0%,
+      rgba(20, 184, 166, 0.06) 35%,
+      transparent 65%
+    ),
+    radial-gradient(
+      100% 80% at 5% 110%,
+      rgba(0, 162, 230, 0.22) 0%,
+      rgba(0, 162, 230, 0.05) 40%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #0e0e10 0%, #121316 45%, #0c0d0f 100%);
+}
+
+/*
+  Faint grid for structure, masked so it fades out below the fold. Purely
+  decorative, and low enough contrast that it never competes with data.
+*/
+.gradient-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 80%);
 }
 
 /* Translucent layer for overlays and modals. */

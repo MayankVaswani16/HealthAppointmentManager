@@ -64,12 +64,13 @@ export function Layout() {
 
   return (
     <div className="min-h-full">
-      {/* Ambient lighting: diffused colour at 5% to break up the monochrome. */}
-      <div className="ambient-blob -left-52 -top-52 h-[600px] w-[600px] bg-brand-500" />
-      <div className="ambient-blob -bottom-28 -right-28 h-[500px] w-[500px] bg-sky-500" />
+      {/* The same ambient field the public pages use, so the product reads as
+          one continuous surface either side of signing in. */}
+      <div aria-hidden className="gradient-field" />
+      <div aria-hidden className="gradient-grid" />
 
       {/* Sidebar. Hidden below md, where the bottom bar takes over. */}
-      <nav className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-ink-200 bg-surface px-4 py-8 md:flex">
+      <nav className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-ink-200 bg-surface/70 px-4 py-8 backdrop-blur-xl md:flex">
         <div className="mb-8 flex items-center gap-3 px-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-on-brand">
             <Stethoscope className="h-4.5 w-4.5" strokeWidth={2.5} />
@@ -143,7 +144,7 @@ export function Layout() {
 
       {/* Mobile navigation. The sidebar is hidden below md, so the same
           role-derived items appear here rather than being unreachable. */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-ink-200 bg-surface/95 backdrop-blur-md md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-ink-200 bg-surface/80 backdrop-blur-xl md:hidden">
         {items.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}

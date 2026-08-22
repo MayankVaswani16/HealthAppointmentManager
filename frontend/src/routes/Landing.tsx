@@ -58,34 +58,9 @@ function Portal({ icon: Icon, title, body, cta, featured = false }: PortalProps)
 export function Landing() {
   return (
     <div className="relative flex min-h-full flex-col overflow-x-hidden">
-      {/*
-        Background. A layered field rather than a flat fill: two large radial
-        washes for colour, a vertical scrim so text at the top stays legible, and
-        a faint grid to give the dark space some structure. All fixed and behind
-        everything, so scrolling moves content across a stable backdrop.
-      */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(120% 90% at 85% -10%, rgba(20,184,166,0.28) 0%, rgba(20,184,166,0.06) 35%, transparent 65%)," +
-            "radial-gradient(100% 80% at 5% 110%, rgba(0,162,230,0.22) 0%, rgba(0,162,230,0.05) 40%, transparent 70%)," +
-            "linear-gradient(180deg, #0e0e10 0%, #121316 45%, #0c0d0f 100%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-0 opacity-[0.035]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px)," +
-            "linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-          maskImage: "radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 80%)",
-          WebkitMaskImage: "radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 80%)",
-        }}
-      />
+      {/* Shared ambient field — see .gradient-field in index.css. */}
+      <div aria-hidden className="gradient-field" />
+      <div aria-hidden className="gradient-grid" />
 
       {/* Navigation */}
       <nav className="glass-panel fixed top-0 z-50 flex h-16 w-full items-center justify-between border-x-0 border-t-0 px-5 md:px-8">
