@@ -35,23 +35,21 @@ services:
       # ---------- URLs ----------
       # Both point at this service. The app is single-origin: Spring serves the
       # React build, so the API and the UI share a hostname.
+      #
+      # Literals, deliberately. `fromService ... property: hostport` resolves to the
+      # INTERNAL address (city-clinic:443) rather than the public hostname, and a
+      # scheme-less value makes UriComponentsBuilder read the host as a protocol —
+      # every generated link then comes out as city-clinic://…, which breaks the
+      # OAuth redirect and the links in notification emails alike.
+      #
+      # If the service name is taken and Render appends a suffix, correct these three
+      # to the real URL shown in the dashboard.
       - key: CLINIC_APP_BASE_URL
-        fromService:
-          type: web
-          name: city-clinic
-          property: hostport
+        value: https://city-clinic.onrender.com
       - key: CLINIC_FRONTEND_URL
-        fromService:
-          type: web
-          name: city-clinic
-          property: hostport
-      # Same origin means the browser never issues a cross-origin request, so
-      # this exists only to keep the property populated.
+        value: https://city-clinic.onrender.com
       - key: CLINIC_CORS_ORIGINS
-        fromService:
-          type: web
-          name: city-clinic
-          property: hostport
+        value: https://city-clinic.onrender.com
 
       # ---------- LLM ----------
       - key: CLINIC_OPENAI_API_KEY

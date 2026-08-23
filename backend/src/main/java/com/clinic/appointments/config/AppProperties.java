@@ -31,6 +31,42 @@ public record AppProperties(
         Seed seed
 ) {
 
+    /**
+     * Normalises the two URL properties as they are bound.
+     *
+     * <p>Deployment platforms often expose a service's address as {@code host:port}
+     * with no scheme — Render's {@code hostport} blueprint property does exactly
+     * that. Fed to {@code UriComponentsBuilder}, {@code city-clinic:443} parses the
+     * hostname as a <em>protocol</em>, and every link built from it comes out as
+     * {@code city-clinic://…}: unopenable in a browser, and silently wrong in both
+     * the OAuth redirect and outgoing email.
+     *
+     * <p>Normalising here rather than at each call site means the value is correct
+     * for every consumer, present and future.
+     */
+    public AppProperties {
+        baseUrl = normaliseUrl(baseUrl);
+        frontendUrl = normaliseUrl(frontendUrl);
+    }
+
+    private static String normaliseUrl(String value) {
+        if (value == null || value.isBlank()) {
+            return value;
+        }
+        String trimmed = value.trim();
+
+        // Already absolute: leave the scheme alone, only drop a trailing slash so
+        // path concatenation cannot produce a double slash.
+        if (trimmed.contains("://")) {
+            return trimmed.replaceAll("/+$", "");
+        }
+
+        // Scheme-less. ":443" is the platform naming the TLS port; as https that is
+        // the default, and leaving it in produces a needlessly ugly URL.
+        String host = trimmed.replaceAll(":443$", "");
+        return "https://" + host.replaceAll("/+$", "");
+    }
+
     public record Security(
             @NotBlank String jwtSecret,
             Duration accessTokenTtl,

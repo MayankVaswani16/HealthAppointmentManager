@@ -51,7 +51,13 @@ echo "=== 2. doctor directory (public, no token) ==="
 DOCS=$(curl -s "$BASE/api/v1/doctors")
 DOC_ID=$(echo "$DOCS" | jsonf content.0.id)
 DOC_COUNT=$(echo "$DOCS" | jsonf totalElements)
-check "doctors returned" "$DOC_COUNT" "3"
+# Seeded data is three doctors, but an admin may have added more — assert the
+# directory is populated rather than pinning a count that drifts.
+if [ "${DOC_COUNT:-0}" -ge 3 ]; then
+  echo "  PASS  doctor directory populated ($DOC_COUNT)"; PASS=$((PASS+1))
+else
+  echo "  FAIL  expected at least 3 doctors, got '$DOC_COUNT'"; FAIL=$((FAIL+1))
+fi
 
 echo "=== 3. availability for $DOC_ID ==="
 AVAIL=$(curl -s "$BASE/api/v1/availability/$DOC_ID")
