@@ -47,12 +47,19 @@ COPY --from=backend /build/target/*.jar app.jar
 RUN chown clinic:clinic app.jar
 USER clinic
 
-# Render supplies PORT; application.yml reads ${PORT:8080}.
+# The platform supplies PORT (Koyeb, Render and Fly all do); application.yml
+# reads ${PORT:8080}, so nothing here is hard-coded to one provider.
 EXPOSE 8080
 
-# MaxRAMPercentage rather than a fixed -Xmx: the JVM then sizes its heap from
-# whatever the platform actually grants the container, instead of a number
-# guessed here that is wrong on every tier but one.
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
+# Tuned for a small free instance:
+#   MaxRAMPercentage  sizes the heap from whatever the platform actually grants
+#                     the container, rather than an -Xmx guessed here that would
+#                     be wrong on every tier but one.
+#   UseSerialGC       a parallel collector's overhead is not worth paying below
+#                     roughly one vCPU.
+#   TieredStopAtLevel keeps the JIT at C1. Slightly slower steady state, but a
+#                     noticeably faster start and less memory — the right trade
+#                     when a free instance sleeps and must wake quickly.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

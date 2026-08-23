@@ -62,7 +62,8 @@ be kept in agreement.
 
 `Dockerfile` is a three-stage build (Node → Maven → JRE) that a platform executes in its
 own cloud; Docker is not needed locally, and `mvn spring-boot:run` plus `npm run dev`
-still work exactly as before. `render.yaml` describes the service and its environment.
+still work exactly as before. Any container host will run it — the deployment guide
+uses Koyeb, and nothing in the repo is tied to one provider.
 
 See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
@@ -327,5 +328,5 @@ frontend/src/
 | [`docs/DB_SCHEMA.md`](docs/DB_SCHEMA.md) | Tables, relationships and constraint rationale |
 | [`docs/LLM_PROMPTS.md`](docs/LLM_PROMPTS.md) | Both prompts, schemas and failure handling |
 | [`docs/GOOGLE_CALENDAR_SETUP.md`](docs/GOOGLE_CALENDAR_SETUP.md) | OAuth setup steps |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deploying to Render as a single service |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deploying as a single service |
 | [`.env.example`](.env.example) | Every configuration variable |
