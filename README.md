@@ -1,10 +1,35 @@
 # Healthcare Appointment & Follow-up Manager
 
+### 🔗 Live application — **<https://city-clinic.onrender.com>**
+
 A clinic platform with separate portals for **patients**, **doctors** and **admins**.
 Patients book appointments and submit a symptom form; an LLM produces a triage summary
 for the doctor before the visit and a plain-language summary for the patient after it.
 Email notifications and medication reminders are delivered through a transactional
 outbox.
+
+**Sign in with any of these** — password `Passw0rd!23` for all of them:
+
+| Role | Email |
+|---|---|
+| Admin | `mayankvaswani81+admin@gmail.com` |
+| Doctor | `mayankvaswani81+dr.mehta@gmail.com` (Cardiology) |
+| Doctor | `mayankvaswani81+dr.rao@gmail.com` (Dermatology) |
+| Doctor | `mayankvaswani81+dr.iyer@gmail.com` (General Medicine) |
+
+For the patient view, register through the UI — patient sign-up is open, and the public
+endpoint hard-codes the `PATIENT` role so privileged accounts cannot be created from
+outside. The sign-in page also lists the seeded logins, read live from
+`GET /api/v1/demo-accounts`.
+
+> **First load takes about 50 seconds.** The instance sleeps after 15 minutes of
+> inactivity on the free tier and the JVM has to start. Everything after that is fast.
+
+| | |
+|---|---|
+| Design write-up | [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md) |
+| API docs | [`/swagger-ui.html`](https://city-clinic.onrender.com/swagger-ui.html) on the live app |
+| Health | [`/actuator/health`](https://city-clinic.onrender.com/actuator/health) |
 
 ---
 
@@ -51,7 +76,7 @@ Three ideas carry most of the design:
    sees the patient's own words with the failure flagged, and urgency is `null` rather
    than guessed.
 
-The reasoning is set out in full in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md).
+The reasoning is set out in full in [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md).
 
 ## Deployment
 
@@ -324,7 +349,7 @@ frontend/src/
 
 | Document | Contents |
 |---|---|
-| [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md) | The 800-word design write-up |
+| [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md) | The 800-word design write-up |
 | [`docs/DB_SCHEMA.md`](docs/DB_SCHEMA.md) | Tables, relationships and constraint rationale |
 | [`docs/LLM_PROMPTS.md`](docs/LLM_PROMPTS.md) | Both prompts, schemas and failure handling |
 | [`docs/GOOGLE_CALENDAR_SETUP.md`](docs/GOOGLE_CALENDAR_SETUP.md) | OAuth setup steps |
