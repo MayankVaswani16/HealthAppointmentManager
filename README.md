@@ -62,8 +62,8 @@ be kept in agreement.
 
 `Dockerfile` is a three-stage build (Node → Maven → JRE) that a platform executes in its
 own cloud; Docker is not needed locally, and `mvn spring-boot:run` plus `npm run dev`
-still work exactly as before. Any container host will run it — the deployment guide
-uses Koyeb, and nothing in the repo is tied to one provider.
+still work exactly as before. `render.yaml` describes the service and its environment;
+nothing in the repo is tied to one provider, so any container host will run it.
 
 See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
