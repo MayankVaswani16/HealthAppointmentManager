@@ -75,7 +75,14 @@ public class SecurityConfig {
                         // Role-gated areas
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/doctor-portal/**").hasRole("DOCTOR")
-                        .anyRequest().authenticated())
+                        // Metrics is exposed but is not public information.
+                        .requestMatchers("/actuator/**").authenticated()
+                        .requestMatchers("/api/**").authenticated()
+                        // Everything else is the single-page app itself — its HTML,
+                        // JS and CSS, served from the same origin as the API in a
+                        // deployed build. The shell is public by definition; every
+                        // route it can reach is gated above.
+                        .anyRequest().permitAll())
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(this::writeUnauthorized)
                         .accessDeniedHandler(this::writeForbidden))

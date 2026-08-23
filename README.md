@@ -11,6 +11,7 @@ outbox.
 ## Contents
 
 - [Architecture](#architecture)
+- [Deployment](#deployment)
 - [Tech stack](#tech-stack)
 - [Running it locally](#running-it-locally)
 - [Demo accounts](#demo-accounts)
@@ -51,6 +52,19 @@ Three ideas carry most of the design:
    than guessed.
 
 The reasoning is set out in full in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md).
+
+## Deployment
+
+The deployed application is a **single service**: Spring Boot serves the API and the
+built React app from one origin. That means one URL, no CORS, and one hostname for the
+Google OAuth callback to match — rather than two deployables whose configuration has to
+be kept in agreement.
+
+`Dockerfile` is a three-stage build (Node → Maven → JRE) that a platform executes in its
+own cloud; Docker is not needed locally, and `mvn spring-boot:run` plus `npm run dev`
+still work exactly as before. `render.yaml` describes the service and its environment.
+
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Tech stack
 
@@ -313,4 +327,5 @@ frontend/src/
 | [`docs/DB_SCHEMA.md`](docs/DB_SCHEMA.md) | Tables, relationships and constraint rationale |
 | [`docs/LLM_PROMPTS.md`](docs/LLM_PROMPTS.md) | Both prompts, schemas and failure handling |
 | [`docs/GOOGLE_CALENDAR_SETUP.md`](docs/GOOGLE_CALENDAR_SETUP.md) | OAuth setup steps |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deploying to Render as a single service |
 | [`.env.example`](.env.example) | Every configuration variable |
