@@ -78,10 +78,12 @@ services:
         value: City Clinic
 
       # ---------- Google Calendar ----------
-      # Leave disabled until the production callback is registered in Google
-      # Cloud, or the Connect button leads to redirect_uri_mismatch.
+      # sync: false, not a literal. Render re-applies literal values from this file
+      # on every blueprint update, which would silently switch the feature back off
+      # each time the repo is pushed. This one is toggled in the dashboard once the
+      # production callback is registered in Google Cloud, and must then stay put.
       - key: CLINIC_GOOGLE_CALENDAR_ENABLED
-        value: "false"
+        sync: false
       - key: CLINIC_GOOGLE_CLIENT_ID
         sync: false
       - key: CLINIC_GOOGLE_CLIENT_SECRET

@@ -76,10 +76,16 @@ environment instead.
 | `CLINIC_SEED_ENABLED` | `true` |
 | `CLINIC_SEED_EMAIL_BASE` | the same address as `CLINIC_MAIL_FROM` |
 | `CLINIC_TIMEZONE` | `Asia/Kolkata` |
-| `CLINIC_GOOGLE_CALENDAR_ENABLED` | `false` until step 4 |
+| `CLINIC_GOOGLE_CALENDAR_ENABLED` | `false` until step 4, then `true` |
 
 Mark every credential as a **secret** rather than a plain variable, so it is not
 readable from the service's configuration page afterwards.
+
+> **Literal values in `render.yaml` are re-applied on every blueprint sync**, which
+> silently overwrites anything changed in the dashboard. Only variables declared
+> `sync: false` survive being edited there. That is why
+> `CLINIC_GOOGLE_CALENDAR_ENABLED` is `sync: false` — as a literal it switched the
+> feature back off on every push.
 
 `CLINIC_SEED_ENABLED=true` is deliberate here: this is a portfolio deployment an
 evaluator needs to sign into. It would be `false` for a real clinic, where seeded
@@ -178,6 +184,7 @@ Everything else is identical.
 | API returns HTML instead of JSON | The SPA fallback caught a path it should not. `SERVER_OWNED` in `SpaResourceConfig` lists the excluded prefixes |
 | Emails stop arriving | Brevo suspends accounts on bounce rate. Check its dashboard |
 | Links point at `city-clinic://…` | `CLINIC_FRONTEND_URL` has no scheme. It must be a full `https://` URL |
+| A setting reverts after a push | It is a literal in `render.yaml`, and blueprint sync reapplied it. Change it to `sync: false` |
 
 ### A note on network reachability
 
