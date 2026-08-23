@@ -27,7 +27,7 @@ test_address() { # test_address <local-part-prefix>
 
 demo_email() { # demo_email <Admin|Doctor> <fallback>
   local found
-  found=$(curl -s "$BASE/api/v1/demo-accounts" | node -e "
+  found=$(curl -s --max-time 60 "$BASE/api/v1/demo-accounts" | node -e "
 let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{
   const o=JSON.parse(d);const a=(o.accounts||[]).find(x=>x.label==='$1');
   console.log(a?a.email:'')}catch(e){console.log('')}})" 2>/dev/null)
@@ -40,22 +40,22 @@ check() { if [ "$2" = "$3" ]; then echo "  PASS  $1"; PASS=$((PASS+1)); else ech
 ok() { if [ -n "$2" ]; then echo "  PASS  $1"; PASS=$((PASS+1)); else echo "  FAIL  $1"; FAIL=$((FAIL+1)); fi; }
 
 echo "=== setup: booked and confirmed appointment ==="
-DOC_ID=$(curl -s "$BASE/api/v1/doctors" | jf content.0.id)
-SLOT=$(curl -s "$BASE/api/v1/availability/$DOC_ID" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const o=JSON.parse(d);for(const day of o.days||[]){const f=(day.slots||[]).find(s=>s.available);if(f){console.log(f.startsAt);return;}}console.log('')})")
-PAT=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
+DOC_ID=$(curl -s --max-time 60 "$BASE/api/v1/doctors" | jf content.0.id)
+SLOT=$(curl -s --max-time 60 "$BASE/api/v1/availability/$DOC_ID" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const o=JSON.parse(d);for(const day of o.days||[]){const f=(day.slots||[]).find(s=>s.available);if(f){console.log(f.startsAt);return;}}console.log('')})")
+PAT=$(curl -s --max-time 60 -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
   -d "{\"email\":\"$(test_address consult.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"Ravi Kumar\"}" | jf accessToken)
-APPT=$(curl -s -X POST "$BASE/api/v1/appointments/hold" -H "Authorization: Bearer $PAT" \
+APPT=$(curl -s --max-time 60 -X POST "$BASE/api/v1/appointments/hold" -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" -d "{\"doctorId\":\"$DOC_ID\",\"startsAt\":\"$SLOT\"}" | jf appointmentId)
-curl -s -o /dev/null -X POST "$BASE/api/v1/appointments/$APPT/confirm" -H "Authorization: Bearer $PAT" \
+curl -s --max-time 60 -o /dev/null -X POST "$BASE/api/v1/appointments/$APPT/confirm" -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d '{"reasonForVisit":"Sore throat and fever","symptoms":{"description":"Sore throat and fever for three days, painful to swallow.","durationDays":3,"severity":"MODERATE"}}'
-DOC=$(curl -s -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json" \
+DOC=$(curl -s --max-time 60 -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json" \
   -d "{\"email\":\"$(demo_email Doctor dr.mehta@clinic.local)\",\"password\":\"Passw0rd!23\"}" | jf accessToken)
 ok "appointment prepared" "$APPT"
 
 echo
 echo "=== 1. doctor records notes and two prescriptions ==="
-REC=$(curl -s -X POST "$BASE/api/v1/doctor-portal/appointments/$APPT/consultation" \
+REC=$(curl -s --max-time 60 -X POST "$BASE/api/v1/doctor-portal/appointments/$APPT/consultation" \
   -H "Authorization: Bearer $DOC" -H "Content-Type: application/json" \
   -d '{"clinicalNotes":"Pharyngitis with tonsillar exudate and cervical lymphadenopathy. Afebrile on examination. Rapid strep positive. Commenced on amoxicillin. Advised rest, fluids and analgesia. Return if symptoms persist beyond 5 days or if breathing becomes difficult.","diagnosis":"Streptococcal pharyngitis","followUpDate":"2026-09-05","prescriptions":[{"medicationName":"Amoxicillin","dosage":"500mg","frequency":"THRICE_DAILY","durationDays":5,"instructions":"Take with food. Complete the full course."},{"medicationName":"Paracetamol","dosage":"500mg","frequency":"AS_NEEDED","durationDays":5,"instructions":"For pain or fever, maximum 4 doses a day."}]}')
 check "consultation recorded"     "$(echo "$REC" | jf diagnosis)" "Streptococcal pharyngitis"
@@ -72,12 +72,12 @@ echo "  (paracetamol is AS_NEEDED, so it correctly generates none)"
 
 echo
 echo "=== 3. appointment closed by recording notes ==="
-STATUS=$(curl -s "$BASE/api/v1/appointments/mine" -H "Authorization: Bearer $PAT" | jf content.0.status)
+STATUS=$(curl -s --max-time 60 "$BASE/api/v1/appointments/mine" -H "Authorization: Bearer $PAT" | jf content.0.status)
 check "appointment is COMPLETED" "$STATUS" "COMPLETED"
 
 echo
 echo "=== 4. duplicate submission rejected ==="
-DUP=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/api/v1/doctor-portal/appointments/$APPT/consultation" \
+DUP=$(curl -s --max-time 60 -o /dev/null -w "%{http_code}" -X POST "$BASE/api/v1/doctor-portal/appointments/$APPT/consultation" \
   -H "Authorization: Bearer $DOC" -H "Content-Type: application/json" \
   -d '{"clinicalNotes":"duplicate attempt"}')
 check "second submission rejected" "$DUP" "400"
@@ -86,7 +86,7 @@ echo
 echo "=== 5. AI post-visit summary reaches the patient ==="
 SUM=""
 for i in $(seq 1 25); do
-  SUM=$(curl -s "$BASE/api/v1/appointments/$APPT/summary" -H "Authorization: Bearer $PAT")
+  SUM=$(curl -s --max-time 60 "$BASE/api/v1/appointments/$APPT/summary" -H "Authorization: Bearer $PAT")
   [ "$(echo "$SUM" | jf summaryAvailable)" = "true" ] && break
   [ "$(echo "$SUM" | jf isFallback)" = "true" ] && break
   sleep 1
@@ -97,9 +97,9 @@ ok   "medication schedule present"       "$(echo "$SUM" | jf medicationSchedule)
 
 echo
 echo "=== 6. patient cannot read another patient's summary ==="
-OTHER=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
+OTHER=$(curl -s --max-time 60 -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
   -d "{\"email\":\"$(test_address nosy.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"Nosy Person\"}" | jf accessToken)
-FORBIDDEN=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/api/v1/appointments/$APPT/summary" -H "Authorization: Bearer $OTHER")
+FORBIDDEN=$(curl -s --max-time 60 -o /dev/null -w "%{http_code}" "$BASE/api/v1/appointments/$APPT/summary" -H "Authorization: Bearer $OTHER")
 check "other patient gets 403" "$FORBIDDEN" "403"
 
 echo

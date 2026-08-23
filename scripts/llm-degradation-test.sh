@@ -27,7 +27,7 @@ test_address() { # test_address <local-part-prefix>
 
 demo_email() { # demo_email <Admin|Doctor> <fallback>
   local found
-  found=$(curl -s "$BASE/api/v1/demo-accounts" | node -e "
+  found=$(curl -s --max-time 60 "$BASE/api/v1/demo-accounts" | node -e "
 let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{
   const o=JSON.parse(d);const a=(o.accounts||[]).find(x=>x.label==='$1');
   console.log(a?a.email:'')}catch(e){console.log('')}})" 2>/dev/null)
@@ -42,8 +42,8 @@ check() { if [ "$2" = "$3" ]; then echo "  PASS  $1"; PASS=$((PASS+1)); else ech
 # This suite asserts the DEGRADED path, so it is only meaningful when the model is
 # unreachable. Rather than fail confusingly against a working provider, detect the
 # mode up front and say so.
-ADMIN_TOK=$(curl -s -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json"   -d "{\"email\":\"$(demo_email Admin admin@clinic.local)\",\"password\":\"Passw0rd!23\"}" | jf accessToken)
-LLM_REACHABLE=$(curl -s "$BASE/api/v1/admin/diagnostics/llm" -H "Authorization: Bearer $ADMIN_TOK" | jf reachable)
+ADMIN_TOK=$(curl -s --max-time 60 -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json"   -d "{\"email\":\"$(demo_email Admin admin@clinic.local)\",\"password\":\"Passw0rd!23\"}" | jf accessToken)
+LLM_REACHABLE=$(curl -s --max-time 60 "$BASE/api/v1/admin/diagnostics/llm" -H "Authorization: Bearer $ADMIN_TOK" | jf reachable)
 
 if [ "$LLM_REACHABLE" = "true" ]; then
   echo "SKIPPED - the LLM provider is currently reachable."
@@ -55,22 +55,22 @@ if [ "$LLM_REACHABLE" = "true" ]; then
 fi
 
 echo "=== setup: book and confirm with a symptom form ==="
-DOC_ID=$(curl -s "$BASE/api/v1/doctors" | jf content.0.id)
-SLOT=$(curl -s "$BASE/api/v1/availability/$DOC_ID" | node -e "
+DOC_ID=$(curl -s --max-time 60 "$BASE/api/v1/doctors" | jf content.0.id)
+SLOT=$(curl -s --max-time 60 "$BASE/api/v1/availability/$DOC_ID" | node -e "
 let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{
   const o=JSON.parse(d);
   for (const day of o.days||[]) { const f=(day.slots||[]).find(s=>s.available); if (f) { console.log(f.startsAt); return; } }
   console.log('');
 })")
 
-PAT_TOK=$(curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
+PAT_TOK=$(curl -s --max-time 60 -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
   -d "{\"email\":\"$(test_address llm.test.$STAMP)\",\"password\":\"Passw0rd!23\",\"fullName\":\"LLM Test Patient\"}" | jf accessToken)
 
-APPT=$(curl -s -X POST "$BASE/api/v1/appointments/hold" -H "Authorization: Bearer $PAT_TOK" \
+APPT=$(curl -s --max-time 60 -X POST "$BASE/api/v1/appointments/hold" -H "Authorization: Bearer $PAT_TOK" \
   -H "Content-Type: application/json" -d "{\"doctorId\":\"$DOC_ID\",\"startsAt\":\"$SLOT\"}" | jf appointmentId)
 
 SYMPTOM_TEXT="Sharp chest pain when walking uphill for the last ten days, settles after a few minutes rest."
-CONFIRM_CODE=$(curl -s -o /tmp/confirm.json -w "%{http_code}" -X POST "$BASE/api/v1/appointments/$APPT/confirm" \
+CONFIRM_CODE=$(curl -s --max-time 60 -o /tmp/confirm.json -w "%{http_code}" -X POST "$BASE/api/v1/appointments/$APPT/confirm" \
   -H "Authorization: Bearer $PAT_TOK" -H "Content-Type: application/json" \
   -d "{\"reasonForVisit\":\"Chest pain\",\"symptoms\":{\"description\":\"$SYMPTOM_TEXT\",\"durationDays\":10,\"severity\":\"MODERATE\",\"existingConditions\":\"Type 2 diabetes\",\"currentMedications\":\"Metformin\",\"allergies\":\"Penicillin\"}}")
 
@@ -81,12 +81,12 @@ check "appointment is CONFIRMED" "$(cat /tmp/confirm.json | jf status)" "CONFIRM
 
 echo
 echo "=== 2. summary generated asynchronously (waiting) ==="
-DOC_TOK=$(curl -s -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json" \
+DOC_TOK=$(curl -s --max-time 60 -X POST "$BASE/api/v1/auth/login" -H "Content-Type: application/json" \
   -d "{\"email\":\"$(demo_email Doctor dr.mehta@clinic.local)\",\"password\":\"Passw0rd!23\"}" | jf accessToken)
 
 BRIEF=""
 for i in $(seq 1 15); do
-  BRIEF=$(curl -s "$BASE/api/v1/doctor-portal/appointments/$APPT/pre-visit" -H "Authorization: Bearer $DOC_TOK")
+  BRIEF=$(curl -s --max-time 60 "$BASE/api/v1/doctor-portal/appointments/$APPT/pre-visit" -H "Authorization: Bearer $DOC_TOK")
   GEN=$(echo "$BRIEF" | jf summaryGeneratedAt)
   [ -n "$GEN" ] && break
   sleep 1
@@ -115,7 +115,7 @@ check "allergies preserved"  "$(echo "$BRIEF" | jf allergies)" "Penicillin"
 
 echo
 echo "=== 5. schedule view flags the fallback ==="
-SCHED=$(curl -s "$BASE/api/v1/doctor-portal/schedule?date=$(echo "$SLOT" | cut -dT -f1)" \
+SCHED=$(curl -s --max-time 60 "$BASE/api/v1/doctor-portal/schedule?date=$(echo "$SLOT" | cut -dT -f1)" \
   -H "Authorization: Bearer $DOC_TOK")
 FLAGGED=$(echo "$SCHED" | node -e "
 let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{

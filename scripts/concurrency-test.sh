@@ -14,10 +14,10 @@ jsonf() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{c
 
 echo "Preparing $N patient accounts..."
 STAMP=$(date +%s)
-DOC_ID=$(curl -s "$BASE/api/v1/doctors" | jsonf content.0.id)
+DOC_ID=$(curl -s --max-time 60 "$BASE/api/v1/doctors" | jsonf content.0.id)
 
 # Pick a slot far enough out that the seeded working hours definitely cover it.
-SLOT=$(curl -s "$BASE/api/v1/availability/$DOC_ID" | node -e "
+SLOT=$(curl -s --max-time 60 "$BASE/api/v1/availability/$DOC_ID" | node -e "
 let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{
   const o=JSON.parse(d);
   const free=[];
@@ -33,7 +33,7 @@ echo "Target: doctor $DOC_ID at $SLOT"
 
 # Register everyone up front so the timed section contains only the contended call.
 for i in $(seq 1 "$N"); do
-  curl -s -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
+  curl -s --max-time 60 -X POST "$BASE/api/v1/auth/register" -H "Content-Type: application/json" \
     -d "{\"email\":\"race.$STAMP.$i@example.com\",\"password\":\"Passw0rd!23\",\"fullName\":\"Racer $i\"}" \
     | jsonf accessToken > "$TMPDIR_LOCAL/tok.$i" &
 done
@@ -44,7 +44,7 @@ echo "Accounts ready. Firing $N simultaneous holds..."
 for i in $(seq 1 "$N"); do
   (
     TOK=$(cat "$TMPDIR_LOCAL/tok.$i")
-    curl -s -o /dev/null -w "%{http_code}\n" -X POST "$BASE/api/v1/appointments/hold" \
+    curl -s --max-time 60 -o /dev/null -w "%{http_code}\n" -X POST "$BASE/api/v1/appointments/hold" \
       -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
       -d "{\"doctorId\":\"$DOC_ID\",\"startsAt\":\"$SLOT\"}" > "$TMPDIR_LOCAL/code.$i"
   ) &
